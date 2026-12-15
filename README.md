@@ -51,8 +51,8 @@ confusión, Grad-CAM y modelo) y [`resultados/entrenamiento/E0/`](resultados/ent
 Requisitos: Python 3.12 (probado; 3.11 o superior) y ~10 GB de disco. Con GPU NVIDIA el entrenamiento es unas 10 veces más rápido.
 
 ```bash
-git clone <url-del-repositorio>
-cd <repositorio>
+git clone https://github.com/malonsog11/murcielagos-contexto-cnn-aap.git
+cd murcielagos-contexto-cnn-aap
 python -m venv .venv && source .venv/bin/activate   # opcional, recomendado
 python reproducir.py
 ```
