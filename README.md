@@ -44,8 +44,7 @@ confusión, Grad-CAM y modelo) y [`resultados/entrenamiento/E0/`](resultados/ent
 
 ## Presentación
 
-- **Diapositivas:** [`presentacion/presentacion.pdf`](presentacion/presentacion.pdf)
-- **Código fuente de las diapositivas:** [`presentacion/deck/`](presentacion/deck/). Figuras: [`presentacion/figuras/`](presentacion/figuras/), generadas con `src/figuras_presentacion.py`.
+[`presentacion/presentacion.pptx`](presentacion/presentacion.pptx), con las notas del orador.
 
 ## Reproducir
 
@@ -112,7 +111,6 @@ src/
   descargar_pesos.py            pesos de ImageNet (EfficientNet-B0)
   entrenar.py                   entrenamiento y evaluación de E3 y E0 (generado desde el notebook)
   empaquetar_datos.py           zip de datos para Kaggle
-  figuras_presentacion.py       figuras de la presentación
 notebooks/
   entrenamiento_kaggle.ipynb    el mismo pipeline como notebook para Kaggle
   construir_notebook.py         fuente única: genera el notebook y src/entrenar.py
@@ -120,7 +118,7 @@ data/manifest_opcionB.csv     las 34.800 llamadas usadas (contexto, emisor, colo
 docs/documentacion_tecnica.md datos, división, entrada, arquitectura, entrenamiento, evaluación y resultados
 figuras/eda/                  figuras del análisis exploratorio
 resultados/                   resumen del EDA y resultados de E3 y E0
-presentacion/                 diapositivas (fuente) y figuras
+presentacion/presentacion.pptx  diapositivas
 ```
 
 ## Referencias
