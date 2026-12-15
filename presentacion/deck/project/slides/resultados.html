@@ -8,7 +8,7 @@
 <tr><td>E0 · MFCC + Random Forest (nuestro)</td><td class="num">0,40</td><td class="num">39,3 %</td><td class="num">—</td></tr>
 <tr class="destacada"><td>E3 · EfficientNet-B0 multitarea</td><td class="num">0,53</td><td class="num">52,9 %</td><td class="num">71,2 %</td></tr>
 </table>
-<img src="/_blob/d130e300f7a252bdba833be4cf1ed590" alt="Curvas de entrenamiento de E3: la pérdida de entrenamiento baja de forma continua de 3,3 a 1,2 en 24 épocas; el F1 macro y la balanced accuracy de validación suben rápido hasta la época 4 y se estabilizan en torno a 0,52–0,53 desde la época 10. El early stopping se detiene en la época 24 y el mejor modelo es el de la 18." style="height:250px;align-self:center;">
+<img src="/_blob/d130e300f7a252bdba833be4cf1ed590" alt="Curvas de entrenamiento de E3: la pérdida de entrenamiento baja de forma continua de 3,3 a 1,2 en 24 épocas; el F1 macro y la balanced accuracy de validación suben rápido hasta la época 4 y se estabilizan en torno a 0,52–0,53 desde la época 10. El early stopping se detiene en la época 24 y el mejor modelo es el de la 18." style="width:100%;flex:1;min-height:0;object-fit:contain;">
 <p class="pequeno">* Comparación orientativa: Prat et al. usaron 7 hembras y otro esquema de clases. Test: 6.958 llamadas de grupos no vistos.</p>
 <aside>David · ~60 s. Métricas elegidas por el desbalance: F1 macro (principal) y balanced accuracy; la accuracy simple (66 %) engañaría. Cifra clave: 71 % frente a 61 % en los 4 contextos agresivos. Curvas: la validación se estabiliza desde la época 10 mientras el entrenamiento sigue mejorando; el early stopping paró en la 24 y nos quedamos con el modelo de la 18, el mejor en validación. Las épocas 1–2 (red congelada) apenas mejoran; al descongelar, salto.</aside>
 </section>
