@@ -1,10 +1,13 @@
 <section id="confusion">
 <p class="cejilla">Análisis de errores</p>
 <h2>¿En qué se equivoca y en qué se fija?</h2>
-<div class="fila" style="flex:1;">
-<div class="hueco"><p>Matriz de confusión normalizada (E3)<br>resultados/E3/matriz_confusion.png</p></div>
-<div class="hueco"><p>Grad-CAM sobre aciertos de test<br>resultados/E3/grad_cam.png</p></div>
+<div class="fila" style="flex:1;align-items:center;gap:40px;">
+<img src="/_blob/bebfea71bdc6410ccca81ff7e93fb9ef" alt="Matriz de confusión normalizada de E3 en test. Diagonal: Isolation 0,96, Separation 0,92, Fighting 0,72, Feeding 0,69, Mating protest 0,58, Sleeping 0,58, Threat-like 0,36, Biting 0,30, Kissing 0,16, Grooming 0,03. Grooming, Kissing y Biting se predicen como Sleeping en un 42–44 %; Threat-like se confunde con Fighting en un 31 %." style="height:600px;">
+<div style="display:flex;flex-direction:column;gap:28px;flex:1;">
+<img src="/_blob/7316e2cb50da8504e15dc0828c90b59c" alt="Grad-CAM sobre un acierto de test de cada contexto: las zonas de mayor activación caen sobre las sílabas y sus armónicos, no sobre el relleno de silencio ni el fondo." style="width:100%;">
+<p class="entrada">Reconoce bien los sonidos característicos (crías, peleas, comida). Confunde las interacciones tranquilas con «Durmiendo» y la amenaza con la pelea: el sonido refleja el <b>grado de agresión</b> más que el gesto.</p>
+<p class="pequeno">Grad-CAM: la red mira las sílabas y sus armónicos, no el silencio ni el fondo.</p>
 </div>
-<p class="entrada pendiente">[Qué contextos se confunden, y si la red mira sílabas y armónicos o ruido.]</p>
-<aside>David · ~45 s. Izquierda: qué contextos se confunden (¿las situaciones agresivas parecidas entre sí?). Avisar de que «Aislamiento» son llamadas de crías, muy distintas de las de adultos: es una clase fácil. Derecha: si el Grad-CAM ilumina sílabas y armónicos, la red ha aprendido del sonido; si ilumina el relleno o el ruido, sería un atajo.</aside>
+</div>
+<aside>David · ~45 s. Isolation (0,96) son crías: clase fácil, no es mérito. Separation (0,92) con cautela: 386 de sus 504 llamadas son un único episodio, puede estar reconociendo la sesión de grabación; E7 lo comprobará. Grooming, Kissing y Biting (pocas muestras, interacciones tranquilas) caen en Sleeping; Threat-like (amenaza sin contacto) se confunde con Fighting.</aside>
 </section>

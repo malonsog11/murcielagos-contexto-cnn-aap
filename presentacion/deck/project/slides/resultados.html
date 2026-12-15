@@ -1,13 +1,14 @@
 <section id="resultados">
 <p class="cejilla">Resultados</p>
-<h2>¿Supera la red al método clásico?</h2>
+<h2>La red supera al método clásico publicado</h2>
 <table class="compacta">
 <tr><th>Modelo (test)</th><th class="num">F1 macro</th><th class="num">Balanced acc.</th><th class="num">4 contextos agresivos</th></tr>
+<tr><td>Azar</td><td class="num">0,10</td><td class="num">10 %</td><td class="num">25 %</td></tr>
 <tr><td>Prat et al. 2016 · MFCC + GMM</td><td class="num">—</td><td class="num">—</td><td class="num">61 %*</td></tr>
-<tr><td>E0 · MFCC + Random Forest (nuestro)</td><td class="num pendiente">[pendiente]</td><td class="num pendiente">[pendiente]</td><td class="num pendiente">[pendiente]</td></tr>
-<tr class="destacada"><td>E3 · EfficientNet-B0 multitarea</td><td class="num pendiente">[pendiente]</td><td class="num pendiente">[pendiente]</td><td class="num pendiente">[pendiente]</td></tr>
+<tr><td>E0 · MFCC + Random Forest (nuestro)</td><td class="num pendiente">[pendiente]</td><td class="num pendiente">[pendiente]</td><td class="num">—</td></tr>
+<tr class="destacada"><td>E3 · EfficientNet-B0 multitarea</td><td class="num">0,53</td><td class="num">52,9 %</td><td class="num">71,2 %</td></tr>
 </table>
-<div class="hueco" style="height:230px;flex:none;"><p>Curvas de entrenamiento y validación (pérdida y F1 macro por época) · resultados/E3/curvas.png</p></div>
-<p class="pequeno">Azar: 10 % (10 clases) y 25 % (4 clases). * Comparación orientativa: Prat et al. usaron 7 hembras y otro esquema de clases.</p>
-<aside>David · ~60 s. Métricas elegidas por el desbalance: F1 macro (principal) y balanced accuracy; la accuracy simple engañaría. Comentar en las curvas si hay sobreajuste (validación que se separa de entrenamiento) y en qué época paró el early stopping. Rellenar con resultados/E0 y E3 (metricas.json).</aside>
+<img src="/_blob/d130e300f7a252bdba833be4cf1ed590" alt="Curvas de entrenamiento de E3: la pérdida de entrenamiento baja de forma continua de 3,3 a 1,2 en 24 épocas; el F1 macro y la balanced accuracy de validación suben rápido hasta la época 4 y se estabilizan en torno a 0,52–0,53 desde la época 10. El early stopping se detiene en la época 24 y el mejor modelo es el de la 18." style="height:250px;align-self:center;">
+<p class="pequeno">* Comparación orientativa: Prat et al. usaron 7 hembras y otro esquema de clases. Test: 6.958 llamadas de grupos no vistos.</p>
+<aside>David · ~60 s. Métricas elegidas por el desbalance: F1 macro (principal) y balanced accuracy; la accuracy simple (66 %) engañaría. Cifra clave: 71 % frente a 61 % en los 4 contextos agresivos. Curvas: la validación se estabiliza desde la época 10 mientras el entrenamiento sigue mejorando; el early stopping paró en la 24 y nos quedamos con el modelo de la 18, el mejor en validación. Las épocas 1–2 (red congelada) apenas mejoran; al descongelar, salto.</aside>
 </section>

@@ -21,15 +21,26 @@ y **qué individuo** la emite (13 murciélagos).
 
 ## Resultados
 
-> *[Pendiente: se completa al terminar los experimentos en Kaggle.]*
+Test (6.958 llamadas de grupos colonia + día + hora no vistos en entrenamiento):
 
-| Modelo (test) | F1 macro | Balanced acc. | BA 4 contextos agresivos | Emisor BA |
+| Modelo | F1 macro | Balanced acc. (10 clases) | BA 4 contextos agresivos | Emisor BA |
 |---|---|---|---|---|
-| Prat et al. 2016 · MFCC + GMM | — | — | 61 % | — |
-| E0 · MFCC + Random Forest | | | | — |
-| **E3 · EfficientNet-B0 multitarea** | | | | |
+| Azar | 0,10 | 10 % | 25 % | 7,7 % (13) |
+| Prat et al. 2016 · MFCC + GMM (publicado) | — | — | 61 % | 71 % (7) · 56 % (15) |
+| E0 · MFCC + Random Forest (mismo split) | *[pendiente]* | *[pendiente]* | — | — |
+| **E3 · EfficientNet-B0 multitarea** | **0,530** | **52,9 %** | **71,2 %** | **69,8 % (13)** · top-3: 88,5 % |
 
-Métricas, curvas, matrices de confusión, Grad-CAM y UMAP de cada experimento: [`resultados/entrenamiento/`](resultados/entrenamiento/).
+- En los 4 contextos agresivos que usó el trabajo de referencia, la CNN alcanza un **71,2 %** frente al **61 %** publicado.
+  La comparación es orientativa: ellos usaron 7 hembras y otro esquema de clases.
+- Identificación del emisor entre 13 individuos: **69,8 %** (azar 7,7 %), frente al 56 % publicado con 15 individuos.
+- Contextos más fáciles: *Isolation* (crías, 0,96), *Separation* (0,92), *Fighting* (0,72) y *Feeding* (0,69). Los más
+  difíciles: *Grooming*, *Kissing* y *Biting*, que la red confunde con *Sleeping*, y *Threat-like*, que confunde con
+  *Fighting* ([matriz de confusión](resultados/entrenamiento/E3/matriz_confusion.png)).
+- Entrenamiento: early stopping en la época 24; el mejor modelo en validación es el de la época 18
+  ([curvas](resultados/entrenamiento/E3/curvas.png)).
+
+Resultados de cada experimento: [`resultados/entrenamiento/`](resultados/entrenamiento/) (métricas, curvas, matriz de
+confusión, Grad-CAM y modelo).
 
 ## Presentación
 
