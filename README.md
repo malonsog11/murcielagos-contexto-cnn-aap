@@ -44,7 +44,7 @@ confusión, Grad-CAM y modelo) y [`resultados/entrenamiento/E0/`](resultados/ent
 
 ## Presentación
 
-- **Diapositivas:** *[enlace o PDF exportado: `presentacion/presentacion.pdf`]*
+- **Diapositivas:** [`presentacion/presentacion.pdf`](presentacion/presentacion.pdf)
 - **Código fuente de las diapositivas:** [`presentacion/deck/`](presentacion/deck/). Figuras: [`presentacion/figuras/`](presentacion/figuras/), generadas con `src/figuras_presentacion.py`.
 
 ## Reproducir
