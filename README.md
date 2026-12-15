@@ -27,7 +27,7 @@ Test (6.958 llamadas de grupos colonia + día + hora no vistos en entrenamiento)
 |---|---|---|---|---|
 | Azar | 0,10 | 10 % | 25 % | 7,7 % (13) |
 | Prat et al. 2016 · MFCC + GMM (publicado) | — | — | 61 % | 71 % (7) · 56 % (15) |
-| E0 · MFCC + Random Forest (mismo split) | *[pendiente]* | *[pendiente]* | — | — |
+| E0 · MFCC + Random Forest (mismo split) | 0,397 | 39,3 % | — | — |
 | **E3 · EfficientNet-B0 multitarea** | **0,530** | **52,9 %** | **71,2 %** | **69,8 % (13)** · top-3: 88,5 % |
 
 - En los 4 contextos agresivos que usó el trabajo de referencia, la CNN alcanza un **71,2 %** frente al **61 %** publicado.
@@ -73,10 +73,13 @@ relanzar: la descarga continúa donde se quedó y el entrenamiento retoma desde 
 | Comando | Qué hace |
 |---|---|
 | `python reproducir.py` | Datos + E3 (incluye E0) |
-| `python reproducir.py --exp E1 E2` | Datos + los experimentos indicados |
-| `python reproducir.py --todos` | Datos + E1–E7 (estudio de ablación completo) |
+| `python reproducir.py --exp E1 E2` | Datos + las variantes indicadas (ver abajo) |
+| `python reproducir.py --todos` | Datos + todas las variantes E1–E7 |
 | `python reproducir.py --prueba` | Prueba rápida del flujo completo con 600 llamadas (unos minutos, sin GPU) |
 | `python reproducir.py --solo-datos` | Solo prepara datos y pesos |
+
+En este trabajo se han ejecutado **E0 y E3**. El código incluye además las variantes E1–E7, preparadas para un
+estudio de ablación que queda como trabajo futuro (no hay resultados de ellas):
 
 | EXP | Descripción |
 |---|---|
@@ -88,6 +91,10 @@ relanzar: la descarga continúa donde se quedó y el entrenamiento retoma desde 
 | E5 | E3 limitando el audio a ≤ 22 kHz (rango audible) |
 | E6 | E3 sin la tarea de emisor |
 | E7 | E3 con división por colonia completa (grupos nunca vistos) |
+
+**Nota:** la división entrenamiento/validación/test se calcula con semilla fija, pero versiones distintas de pandas o
+scikit-learn pueden producir otra partición. Las cifras de la tabla se obtuvieron en Kaggle; para reproducirlas
+exactamente, ejecutar allí el notebook.
 
 ### Alternativa: Kaggle (GPU gratuita)
 

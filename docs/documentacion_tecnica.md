@@ -45,7 +45,7 @@ el emisor, la colonia (tratamiento), la hora de grabación y los segmentos de vo
 **Análisis exploratorio** (`src/eda.py`, figuras en `figuras/eda/`):
 - el emisor solo se conoce en el 43 % de las anotaciones (en el resto es ambiguo o desconocido);
 - cada individuo y cada colonia tienen un perfil de contextos distinto: la red podría aprender «quién» o «dónde» en
-  lugar de «de qué», lo que motiva la división por grupos y el experimento E7;
+  lugar de «de qué», lo que motiva la división por grupos;
 - los contextos tienen un patrón horario muy marcado (comida al anochecer, apareamiento al amanecer). La hora **no** se
   usa como entrada: el modelo solo ve el sonido.
 
@@ -119,6 +119,9 @@ desde la época siguiente.
 
 ## 8. Experimentos
 
+Se han ejecutado E0 (baseline clásico) y E3 (modelo principal). E1–E7 están implementados como variantes de
+configuración para un estudio de ablación futuro y no tienen resultados.
+
 | EXP | Cambio respecto a E3 | Pregunta |
 |---|---|---|
 | E0 | MFCC (media, desviación y deltas) + Random Forest | ¿Qué consigue un método clásico con el mismo split? |
@@ -134,7 +137,8 @@ desde la época siguiente.
 
 - Una sola especie, en cautividad: los resultados no se trasladan directamente a murciélagos salvajes ni a otras especies.
 - El modelo aprende correlaciones entre sonido y situación, no significado.
-- Posibles atajos (individuo, colonia, micrófono): se miden con E7 y se inspeccionan con Grad-CAM.
+- Posibles atajos (individuo, colonia, sesión de grabación): se inspeccionan con Grad-CAM; medirlos con una división
+  por colonia completa (E7) queda como trabajo futuro.
 - Etiquetas con un ~4 % de error estimado en contexto.
 
 ## 10. Referencias
