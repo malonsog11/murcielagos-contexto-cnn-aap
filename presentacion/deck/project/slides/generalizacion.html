@@ -1,0 +1,11 @@
+<section id="generalizacion" class="claro">
+<p class="cejilla">Estrategias de generalización</p>
+<h2>Contra el sobreajuste</h2>
+<div class="rejilla">
+<div class="tarjeta aparece"><h3>Aumentación de datos</h3><p>SpecAugment (2 máscaras de frecuencia y 2 de tiempo), ganancia ±6 dB, ruido (SNR 20–40 dB), desplazamiento temporal. Sin volteos.</p></div>
+<div class="tarjeta aparece d1"><h3>Regularización</h3><p>Dropout 0,3 en las cabezas, weight decay 0,01 y label smoothing 0,1: las etiquetas son fiables al 96 %, no al 100 %.</p></div>
+<div class="tarjeta aparece d2"><h3>Transferencia y fine-tuning</h3><p>Pesos de ImageNet. Dos épocas entrenando solo las cabezas; después, toda la red con una tasa menor.</p></div>
+<div class="tarjeta aparece d3"><h3>Early stopping</h3><p>Paciencia de 6 épocas sobre el F1 macro de validación; se guarda el mejor modelo.</p></div>
+</div>
+<aside>David · ~50 s. Por qué no volteos: invertir el tiempo crea sonidos que no existen, y desplazar mucho en frecuencia puede cambiar el significado (la altura del tono puede depender del contexto o del individuo). Fine-tuning en dos fases: si se entrena todo desde el principio, los gradientes grandes de unas cabezas aleatorias estropean los filtros preentrenados. El ajuste de hiperparámetros se hace con validación, nunca con test.</aside>
+</section>

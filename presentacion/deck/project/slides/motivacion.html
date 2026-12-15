@@ -1,0 +1,11 @@
+<section id="motivacion">
+<p class="cejilla">Motivación y objetivos</p>
+<h2 style="width:1500px;">Noches de verano en mi patio: murciélagos que «discuten». ¿De qué hablan?</h2>
+<p class="entrada" style="width:1450px;">El monitoreo acústico es clave para estudiar especies que viven de noche, y descifrar la comunicación animal es un problema abierto.</p>
+<div class="fila">
+<div class="tarjeta aparece"><p class="cifra">10</p><h3>Contextos sociales</h3><p>Tarea principal: ¿en qué situación se emite la llamada?</p></div>
+<div class="tarjeta aparece d1"><p class="cifra">13</p><h3>Individuos</h3><p>Tarea secundaria: ¿quién la emite? ¿Tiene cada uno su voz?</p></div>
+<div class="tarjeta aparece d2"><p class="cifra">61 %</p><h3>El listón</h3><p>Método clásico publicado (MFCC + GMM) en contexto. Azar: 25 %.</p></div>
+</div>
+<aside>Manuel · ~50 s. Anécdota del patio en una frase y, si da tiempo, 3 s de audio ralentizado. Objetivo: una CNN que, a partir del sonido, prediga el contexto (10 clases) y el emisor (13 individuos). El 61 % es la balanced accuracy de Prat et al. 2016 sobre 4 contextos agresivos; la comparación directa se hace sobre ese subconjunto. Por qué una CNN: convertimos el audio en espectrograma, y las CNN son la herramienta de referencia para patrones locales en imágenes.</aside>
+</section>

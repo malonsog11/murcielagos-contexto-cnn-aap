@@ -1,0 +1,183 @@
+{
+  "n_ficheros_audio": 293238,
+  "n_anotaciones": 91080,
+  "n_ficheros_anotados": 87986,
+  "ficheros_con_varias_anotaciones": 2566,
+  "duracion_total_audio_h": 26.28,
+  "conteo_contextos": {
+    "Unknown": 640,
+    "Separation": 504,
+    "Biting": 1788,
+    "Feeding": 6683,
+    "Fighting": 7963,
+    "Grooming": 383,
+    "Isolation": 5714,
+    "Kissing": 362,
+    "Landing": 16,
+    "Mating protest": 2338,
+    "Threat-like": 1065,
+    "General": 29627,
+    "Sleeping": 33997
+  },
+  "opcionB_total": 60797,
+  "opcionB_ratio_desbalance": 93.9,
+  "duracion_seg_percentiles_opcionB": {
+    "p5": 1.28,
+    "p50": 1.45,
+    "p95": 3.67,
+    "max": 34.31
+  },
+  "opcionB_emisor_conocido": 25924,
+  "opcionB_emisor_ambiguo_negativo": 28648,
+  "opcionB_emisor_desconocido_0": 6225,
+  "emisores_con_500_o_mas": 14,
+  "anotaciones_de_emisores_500": 22201,
+  "clases_presentes_en_n_tratamientos": {
+    "Separation": 4,
+    "Biting": 8,
+    "Feeding": 14,
+    "Fighting": 13,
+    "Grooming": 7,
+    "Isolation": 13,
+    "Kissing": 8,
+    "Mating protest": 11,
+    "Threat-like": 7,
+    "Sleeping": 14
+  },
+  "seleccion_final": {
+    "Separation": 504,
+    "Biting": 1788,
+    "Feeding": 6683,
+    "Fighting": 7963,
+    "Grooming": 383,
+    "Isolation": 5714,
+    "Kissing": 362,
+    "Mating protest": 2338,
+    "Threat-like": 1065,
+    "Sleeping": 8000
+  },
+  "seleccion_final_total": 34800,
+  "zip_necesarios": {
+    "files220": {
+      "anotaciones": 2019,
+      "GB": 2.9
+    },
+    "files222": {
+      "anotaciones": 1889,
+      "GB": 3.0
+    },
+    "files206": {
+      "anotaciones": 1716,
+      "GB": 3.81
+    },
+    "files219": {
+      "anotaciones": 1557,
+      "GB": 2.78
+    },
+    "files218": {
+      "anotaciones": 1550,
+      "GB": 2.82
+    },
+    "files212": {
+      "anotaciones": 1529,
+      "GB": 3.04
+    },
+    "files204": {
+      "anotaciones": 1455,
+      "GB": 4.04
+    },
+    "files104": {
+      "anotaciones": 1448,
+      "GB": 3.14
+    },
+    "files221": {
+      "anotaciones": 1394,
+      "GB": 2.96
+    },
+    "files211": {
+      "anotaciones": 1384,
+      "GB": 3.2
+    },
+    "files216": {
+      "anotaciones": 1347,
+      "GB": 2.81
+    },
+    "files208": {
+      "anotaciones": 1300,
+      "GB": 3.66
+    },
+    "files210": {
+      "anotaciones": 1299,
+      "GB": 3.05
+    },
+    "files215": {
+      "anotaciones": 1239,
+      "GB": 2.87
+    },
+    "files202": {
+      "anotaciones": 1212,
+      "GB": 4.43
+    },
+    "files214": {
+      "anotaciones": 1167,
+      "GB": 2.99
+    },
+    "files201": {
+      "anotaciones": 1073,
+      "GB": 4.5
+    },
+    "files213": {
+      "anotaciones": 1066,
+      "GB": 2.96
+    },
+    "files203": {
+      "anotaciones": 1044,
+      "GB": 4.29
+    },
+    "files217": {
+      "anotaciones": 986,
+      "GB": 2.82
+    },
+    "files205": {
+      "anotaciones": 947,
+      "GB": 3.7
+    },
+    "files103": {
+      "anotaciones": 945,
+      "GB": 3.2
+    },
+    "files105": {
+      "anotaciones": 914,
+      "GB": 3.23
+    },
+    "files102": {
+      "anotaciones": 872,
+      "GB": 3.18
+    },
+    "files209": {
+      "anotaciones": 835,
+      "GB": 3.72
+    },
+    "files207": {
+      "anotaciones": 664,
+      "GB": 3.66
+    },
+    "files224": {
+      "anotaciones": 600,
+      "GB": 3.67
+    },
+    "files101": {
+      "anotaciones": 473,
+      "GB": 3.22
+    },
+    "files223": {
+      "anotaciones": 450,
+      "GB": 3.04
+    },
+    "files106": {
+      "anotaciones": 426,
+      "GB": 1.1
+    }
+  },
+  "zip_necesarios_GB_total": 97.8
+}

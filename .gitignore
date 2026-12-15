@@ -1,0 +1,24 @@
+# Entorno
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Datos (16 GB): se regeneran con los scripts de src/ (ver README)
+data/audio/
+data/metadata/
+data/*.zip
+data/manifest_humo.csv
+data/manifest_prueba.csv
+data/manifest_parcial.csv
+# data/manifest_opcionB.csv SÍ se versiona: lista exacta de las 34.800 llamadas usadas
+
+# Pesos de ImageNet (66 MB): python src/descargar_pesos.py
+pesos_imagenet/
+
+# Generados
+data/errores_descarga.csv
+logs/
+
+# Estado de entrenamiento de Kaggle (pesado, solo sirve para reanudar)
+resultados/**/estado.pt

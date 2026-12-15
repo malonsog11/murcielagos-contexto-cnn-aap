@@ -1,0 +1,99 @@
+/* Modo claro: pensado para el proyector de clase */
+:root {
+  --fondo: #F6F2EA;
+  --fondo-alt: #E6EDF5;
+  --panel: #FFFDF8;
+  --borde: #D9D1C2;
+  --tinta: #14213D;
+  --suave: #4A5568;
+  --ambar: #A8630F;
+  --ambar-fondo: #E8A33D;
+  --azul: #2F6DB5;
+  --oscuro: #14213D;
+}
+
+section {
+  padding: 128px;
+  background: var(--fondo);
+  color: var(--tinta);
+  font-family: 'Inter', Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+section.claro { background: var(--fondo-alt); }
+
+h1, h2, h3 { font-family: 'Space Grotesk', Arial, sans-serif; margin: 0; font-weight: 700; color: var(--tinta); }
+h1 { font-size: 120px; line-height: 1.02; letter-spacing: -2px; }
+h2 { font-size: 72px; line-height: 1.08; letter-spacing: -1px; }
+h3 { font-size: 32px; line-height: 1.2; }
+p, li { margin: 0; font-size: 32px; line-height: 1.4; }
+
+.cejilla { font-size: 24px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--ambar); }
+.entrada { font-size: 32px; color: var(--suave); line-height: 1.4; }
+.pequeno { font-size: 24px; color: var(--suave); line-height: 1.4; }
+.pie { position: absolute; left: 128px; bottom: 64px; width: 1664px; font-size: 24px; color: var(--suave); }
+.con-pie { padding: 128px 128px 160px; }
+.ambar { color: var(--ambar); font-weight: 600; }
+.azul { color: var(--azul); font-weight: 600; }
+
+/* filas de tarjetas */
+.fila { display: flex; gap: 32px; }
+.tarjeta { flex: 1; background: var(--panel); border: 1px solid var(--borde); border-radius: 20px; padding: 40px; display: flex; flex-direction: column; gap: 16px; }
+.tarjeta p { font-size: 28px; color: var(--suave); }
+.cifra { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 72px; font-weight: 700; line-height: 1; color: var(--ambar); }
+
+/* figura + texto */
+.dividido { display: flex; gap: 64px; align-items: center; flex: 1; }
+.dividido .texto { flex: 0 0 600px; display: flex; flex-direction: column; gap: 28px; }
+.dividido img { flex: 1; min-width: 0; height: 640px; object-fit: contain; }
+
+/* tablas */
+table { border-collapse: collapse; width: 100%; font-size: 28px; }
+th { text-align: left; font-size: 24px; text-transform: uppercase; letter-spacing: 2px; color: var(--ambar); padding: 16px 20px; border-bottom: 2px solid var(--borde); font-weight: 600; }
+td { padding: 18px 20px; border-bottom: 1px solid var(--borde); color: var(--tinta); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.destacada td { font-weight: 600; background: rgba(232, 163, 61, 0.18); }
+.pendiente { color: var(--ambar); font-style: italic; }
+
+/* hueco para figura pendiente */
+.hueco { flex: 1; border: 3px dashed var(--borde); border-radius: 20px; display: flex; align-items: center; justify-content: center; padding: 48px; background: var(--panel); }
+.hueco p { font-size: 28px; color: var(--suave); text-align: center; }
+
+/* diagrama del modelo */
+.flujo { display: flex; align-items: center; gap: 24px; }
+.nodo { background: var(--panel); border: 2px solid var(--borde); border-radius: 16px; padding: 28px 32px; display: flex; flex-direction: column; gap: 8px; }
+.nodo h3 { font-size: 32px; }
+.nodo p { font-size: 24px; color: var(--suave); }
+.nodo-oscuro { background: var(--oscuro); border-color: var(--oscuro); }
+.nodo-oscuro h3 { color: #F6F2EA; }
+.nodo-oscuro p { color: #C9D4E3; }
+.nodo-ambar { background: var(--ambar-fondo); border-color: var(--ambar-fondo); }
+.nodo-ambar p { color: var(--oscuro); }
+.flecha { width: 56px; height: 36px; flex: 0 0 56px; }
+.salidas { display: flex; flex-direction: column; gap: 20px; }
+
+/* portada: banda de espectrogramas arriba, texto abajo */
+.portada { justify-content: flex-end; gap: 28px; }
+.portada .banda { position: absolute; left: 0; top: 0; width: 1920px; height: 430px; object-fit: cover; object-position: center 30%; }
+.autores { font-size: 28px; color: var(--suave); }
+
+/* aparición escalonada */
+@keyframes subir { from { opacity: 0; transform: translateY(24px); } }
+.aparece { animation: subir 0.6s ease-out both; }
+.d1 { animation-delay: 0.15s; }
+.d2 { animation-delay: 0.3s; }
+.d3 { animation-delay: 0.45s; }
+
+/* diapositiva de acento */
+section.acento { background: var(--ambar-fondo); color: var(--oscuro); }
+section.acento .cejilla, section.acento .entrada, section.acento .pequeno { color: var(--oscuro); }
+section.acento .cifra { color: var(--oscuro); }
+
+/* variantes compactas */
+.flujo.compacto .nodo { flex: 1; padding: 22px 24px; }
+.flujo.compacto .nodo h3 { font-size: 28px; }
+table.compacta { font-size: 26px; }
+table.compacta td { padding: 12px 18px; }
+table.compacta th { padding: 12px 18px; }
+.rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }

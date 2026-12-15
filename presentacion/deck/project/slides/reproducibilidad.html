@@ -1,0 +1,15 @@
+<section id="reproducibilidad">
+<p class="cejilla">Reserva · Implementación</p>
+<h2>Implementación y reproducibilidad</h2>
+<table class="compacta">
+<tr><th>Aspecto</th><th>Cómo</th></tr>
+<tr><td>Framework</td><td>PyTorch, torchaudio (espectrogramas en GPU), timm (backbones), scikit-learn</td></tr>
+<tr><td>Datos</td><td>Descarga selectiva automática desde figshare (CC0), recorte y remuestreo</td></tr>
+<tr><td>Código</td><td>Scripts en <i>src/</i> y notebook de Kaggle generado desde un único script</td></tr>
+<tr><td>Configuración</td><td>Un diccionario por experimento (E0–E7); se guarda con las métricas</td></tr>
+<tr><td>Determinismo</td><td>Semilla 42; la selección y el split se reproducen de forma idéntica</td></tr>
+<tr><td>Pruebas</td><td>Prueba de humo en CPU de todos los experimentos antes de entrenar</td></tr>
+<tr><td>Documentación</td><td>README, requirements.txt y documento de contexto con el registro de decisiones</td></tr>
+</table>
+<aside>Diapositiva de reserva sobre implementación y reproducibilidad. Los datos se preparan con los scripts de src/ y se suben una vez como Dataset de Kaggle; el notebook se importa y se ejecuta en segundo plano con GPU, sin Internet.</aside>
+</section>
