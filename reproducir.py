@@ -1,12 +1,10 @@
 """Reproduce el proyecto completo con un solo comando: datos → pesos → entrenamiento → resultados.
 
-    python reproducir.py                  # prepara los datos y entrena el modelo principal (E3, incluye el baseline E0)
-    python reproducir.py --exp E1 E2      # entrena los experimentos indicados
-    python reproducir.py --todos          # entrena todos los experimentos (E1–E7)
+    python reproducir.py                  # prepara los datos, entrena la CNN (E3) y calcula el baseline (E0)
     python reproducir.py --prueba         # prueba rápida de todo el flujo (unos minutos, sin GPU)
 
 Cada paso se salta si ya está hecho y todos se pueden interrumpir y relanzar: la descarga continúa donde se quedó y
-el entrenamiento retoma desde la última época guardada. Los resultados quedan en resultados/entrenamiento/<EXP>/.
+el entrenamiento retoma desde la última época guardada. Los resultados quedan en resultados/entrenamiento/E3/ y E0/.
 
 Tiempos aproximados: preparación de datos ~1,5 h (una sola vez, limitada por figshare); E3 ~1 h con GPU, ~10 h en CPU.
 """
@@ -19,9 +17,8 @@ import time
 from pathlib import Path
 
 IMPORTS = ["pandas", "numpy", "scipy", "matplotlib", "seaborn", "requests", "remotezip", "soundfile",
-                "torch", "torchaudio", "timm", "sklearn", "umap", "safetensors"]
+                "torch", "torchaudio", "timm", "sklearn", "safetensors"]
 RAIZ = Path(__file__).resolve().parent
-EXPERIMENTOS = ["E1", "E2", "E3", "E4a", "E4b", "E5", "E6", "E7"]
 N_PRUEBA = 600  # llamadas descargadas en modo --prueba
 
 
@@ -76,33 +73,29 @@ def preparar_datos(prueba: bool) -> None:
 
 
 def descargar_pesos() -> None:
-    paso("4/4 · Pesos de ImageNet (EfficientNet-B0 y ResNet-18)")
+    paso("4/4 · Pesos de ImageNet (EfficientNet-B0)")
     destino = RAIZ / "pesos_imagenet"
-    if all((destino / f"{a}.safetensors").exists() for a in ["efficientnet_b0", "resnet18"]):
+    if all((destino / f"{a}.safetensors").exists() for a in ["efficientnet_b0"]):
         print("Ya descargados.")
     else:
         ejecutar("descargar_pesos.py")
 
 
-def entrenar(experimentos: list[str], prueba: bool) -> None:
+def entrenar(prueba: bool) -> None:
     import torch
     if not torch.cuda.is_available() and not prueba:
-        print("\nAVISO: no hay GPU. Cada experimento tardará unas 10 h en CPU (con GPU, ~1 h).")
-    for exp in experimentos:
-        paso(f"Entrenamiento y evaluación: {exp}" + (" (prueba rápida)" if prueba else ""))
-        t = time.time()
-        env = {"MURCIELAGOS_REPO": str(RAIZ), "MURCIELAGOS_EXP": exp, "MPLBACKEND": "Agg"}
-        if prueba:
-            env["MURCIELAGOS_PRUEBA"] = "1"
-        ejecutar("entrenar.py", env=env)
-        print(f"{exp} terminado en {(time.time() - t) / 60:.0f} min → resultados/entrenamiento/{exp}/")
+        print("\nAVISO: no hay GPU. El entrenamiento tardará unas 10 h en CPU (con GPU, ~1 h).")
+    paso("Entrenamiento y evaluación: E3 y E0" + (" (prueba rápida)" if prueba else ""))
+    t = time.time()
+    env = {"MURCIELAGOS_REPO": str(RAIZ), "MPLBACKEND": "Agg"}
+    if prueba:
+        env["MURCIELAGOS_PRUEBA"] = "1"
+    ejecutar("entrenar.py", env=env)
+    print(f"Terminado en {(time.time() - t) / 60:.0f} min → resultados/entrenamiento/")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    grupo = ap.add_mutually_exclusive_group()
-    grupo.add_argument("--exp", nargs="+", choices=EXPERIMENTOS, default=["E3"], help="experimentos a entrenar")
-    grupo.add_argument("--todos", action="store_true", help="entrenar E1–E7")
     ap.add_argument("--prueba", action="store_true", help="prueba rápida del flujo completo")
     ap.add_argument("--solo-datos", action="store_true", help="preparar datos y pesos sin entrenar")
     args = ap.parse_args()
@@ -111,7 +104,7 @@ def main() -> None:
     preparar_datos(args.prueba)
     descargar_pesos()
     if not args.solo_datos:
-        entrenar(EXPERIMENTOS if args.todos else args.exp, args.prueba)
+        entrenar(args.prueba)
     print("\nListo.")
 
 

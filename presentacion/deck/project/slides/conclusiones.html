@@ -1,26 +1,20 @@
 <section id="conclusiones" class="con-pie">
 <p class="cejilla">Conclusiones</p>
-<h2>Conclusiones, limitaciones y futuro</h2>
+<h2>Conclusiones y limitaciones</h2>
 <div class="fila" style="flex:1;">
 <div class="tarjeta aparece">
 <h3>Conclusiones</h3>
 <p>La voz de un murciélago contiene información sobre el contexto y sobre quién habla.</p>
-<p>La CNN supera al método clásico publicado: 71 % frente a 61 % en los contextos agresivos.</p>
-<p>Cómo se divide y se mide importa tanto como el modelo.</p>
+<p>La CNN supera al método clásico: 0,53 frente a 0,40 de F1 macro, y 71 % frente al 61 % publicado en los contextos agresivos.</p>
+<p>El sonido refleja el grado de agresión más que el gesto concreto.</p>
 </div>
 <div class="tarjeta aparece d1">
 <h3>Limitaciones</h3>
 <p>Una sola especie, en cautividad.</p>
 <p>Correlación no es significado: la red no «traduce».</p>
-<p>Riesgo de atajos (individuo, sesión de grabación): falta probar con colonias nunca vistas.</p>
-</div>
-<div class="tarjeta aparece d2">
-<h3>Líneas futuras</h3>
-<p>Grabar a los murciélagos de mi patio y probar el método.</p>
-<p>Modelos preentrenados en sonidos animales y transformers de audio.</p>
-<p>Estudio de ablación y prueba con colonias nunca vistas.</p>
+<p>El test comparte colonias con el entrenamiento: puede haber atajos (individuo, sesión de grabación).</p>
 </div>
 </div>
 <p class="pie">Reproducible: notebook de Kaggle, scripts en <i>src/</i>, dependencias en <i>requirements.txt</i> y semillas fijas.</p>
-<aside>David · ~45 s. Volver al patio para cerrar. Generalización: queda pendiente medir cuánto se pierde con colonias nunca vistas; el código ya lo permite. Mencionar la reproducibilidad en una frase; el detalle está en la diapositiva de reserva.</aside>
+<aside>David · ~45 s. Volver al patio para cerrar: sí hay información en lo que «discuten», y la red la aprovecha mejor que el método clásico. Limitación principal: Separation puede estar aprendiendo la sesión de grabación. Mencionar la reproducibilidad en una frase; el detalle está en la diapositiva de reserva.</aside>
 </section>

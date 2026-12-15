@@ -1,6 +1,6 @@
 """Entrenamiento y evaluación de un experimento en local (generado desde notebooks/construir_notebook.py).
 
-No se edita a mano. Se ejecuta a través de reproducir.py, que fija MURCIELAGOS_REPO y MURCIELAGOS_EXP.
+No se edita a mano. Se ejecuta a través de reproducir.py, que fija MURCIELAGOS_REPO.
 """
 import matplotlib
 matplotlib.use("Agg")
@@ -60,29 +60,18 @@ AGRESIVOS = ["Feeding", "Fighting", "Mating protest", "Sleeping"]  # comparables
 
 BASE = dict(
     arquitectura="efficientnet_b0", preentrenado=True,
-    espectrograma="mel",            # "mel" | "lineal" | "pcen"
-    fmax=64_000,                    # Hz (E5: 22_000)
+    espectrograma="mel",
+    fmax=64_000,                    # Hz
     ventana_s=1.0,                  # duración de la entrada
     augment=True, mixup=0.0,
     multitarea=True, lambda_emisor=0.5, min_llamadas_emisor=300,
-    split="hora",                   # "hora" (tratamiento+día+hora) | "dia" | "tratamiento"
+    split="hora",                   # grupo = tratamiento + día + hora
     epocas=30, epocas_congelado=2, batch=64, lr=1e-3, lr_backbone=3e-4,
     weight_decay=1e-2, label_smoothing=0.1, paciencia=6,
     num_workers=2, semilla=42, max_lotes_epoca=None,
 )
-EXPERIMENTOS = {
-    "E1": dict(arquitectura="resnet18", preentrenado=False, augment=False, multitarea=False),
-    "E2": dict(arquitectura="resnet18", preentrenado=True, augment=False, multitarea=False),
-    "E3": dict(),
-    "E4a": dict(espectrograma="lineal"),
-    "E4b": dict(espectrograma="pcen"),
-    "E5": dict(fmax=22_000),
-    "E6": dict(multitarea=False),
-    "E7": dict(split="tratamiento"),
-}
-
-EXP = os.environ.get("MURCIELAGOS_EXP", "E3")   # <<< elegir experimento (en local: reproducir.py --exp)
-CFG = {**BASE, **EXPERIMENTOS[EXP]}
+EXP = "E3"
+CFG = dict(BASE)
 if PRUEBA:  # prueba rápida: 1 época de 3 lotes
     CFG.update(epocas=1, epocas_congelado=1, batch=8, max_lotes_epoca=3, num_workers=0, min_llamadas_emisor=1)
 DIR_RES = DIR_RESULTADOS_BASE / EXP
@@ -96,11 +85,7 @@ print(EXP, json.dumps(CFG, indent=1))
 
 df = manifest.copy()
 _t = pd.to_datetime(df["RecTime"])
-df["grupo"] = df["Treatment"].astype(str) + {
-    "hora": "_" + _t.dt.strftime("%Y-%m-%d_%H"),
-    "dia": "_" + _t.dt.strftime("%Y-%m-%d"),
-    "tratamiento": "",
-}[CFG["split"]]
+df["grupo"] = df["Treatment"].astype(str) + "_" + _t.dt.strftime("%Y-%m-%d_%H")
 df["y"] = df["NombreContexto"].map({c: i for i, c in enumerate(CLASES)})
 
 def separar(d, semilla, intentos=50):
@@ -183,25 +168,11 @@ class Espectrograma(nn.Module):
         self.stft = torchaudio.transforms.Spectrogram(n_fft=n_fft, hop_length=256, power=2.0)
         self.mel = torchaudio.transforms.MelScale(n_mels=n_bins, sample_rate=SR, f_min=fmin,
                                                   f_max=fmax, n_stft=n_fft // 2 + 1)
-        self.bin_min = int(fmin / (SR / 2) * (n_fft // 2))
-        self.bin_max = int(fmax / (SR / 2) * (n_fft // 2)) + 1
-    def pcen(self, E, s=0.025, alpha=0.98, delta=2.0, r=0.5, eps=1e-6):
-        # Per-Channel Energy Normalization (Lostanlen et al., 2019): suavizado IIR en el tiempo
-        M = torch.empty_like(E); M[..., 0] = E[..., 0]
-        for t in range(1, E.shape[-1]):
-            M[..., t] = (1 - s) * M[..., t - 1] + s * E[..., t]
-        return (E / (eps + M) ** alpha + delta) ** r - delta ** r
     def forward(self, x):                                  # x: (B, T)
         S = self.stft(x)                                   # (B, 513, frames)
-        if self.tipo == "lineal":
-            S = F.adaptive_avg_pool1d(S[:, self.bin_min:self.bin_max].transpose(1, 2), self.n_bins).transpose(1, 2)
-            S = 10 * torch.log10(S + 1e-10)
-        elif self.tipo == "pcen":
-            S = self.pcen(self.mel(S) * (2 ** 31))
-        else:
-            S = 10 * torch.log10(self.mel(S) + 1e-10)
-        if self.tipo != "pcen":  # suelo de 80 dB bajo el máximo: el relleno de ceros no domina la normalización
-            S = torch.maximum(S, S.amax((1, 2), keepdim=True) - self.top_db)
+        S = 10 * torch.log10(self.mel(S) + 1e-10)
+        # suelo de 80 dB bajo el máximo: el relleno de ceros no domina la normalización
+        S = torch.maximum(S, S.amax((1, 2), keepdim=True) - self.top_db)
         S = S.unsqueeze(1)                                 # (B, 1, F, T)
         m, sd = S.mean((2, 3), keepdim=True), S.std((2, 3), keepdim=True)
         return (S - m) / (sd + 1e-5)
@@ -472,46 +443,25 @@ for ax, cl in zip(axs.flat, CLASES):
 plt.suptitle("Grad-CAM: ¿en qué se fija la red? (aciertos en test)")
 plt.tight_layout(); plt.savefig(DIR_RES / "grad_cam.png", dpi=130); plt.close('all')
 
-try:
-    import umap
-    Z = umap.UMAP(n_neighbors=30, min_dist=0.1, random_state=0).fit_transform(R["emb"])
-    fig, axs = plt.subplots(1, 2, figsize=(15, 6))
-    for k, c in enumerate(CLASES):
-        mk = y == k
-        axs[0].scatter(Z[mk, 0], Z[mk, 1], s=3, alpha=0.5, label=c)
-    axs[0].legend(markerscale=4, fontsize=8); axs[0].set_title("Embeddings de test coloreados por contexto")
-    em_test = test["Emitter"].values
-    top = pd.Series(em_test[em_test > 0]).value_counts().index[:8]
-    for e in top:
-        mk = em_test == e
-        axs[1].scatter(Z[mk, 0], Z[mk, 1], s=3, alpha=0.5, label=f"bat {e}")
-    axs[1].legend(markerscale=4, fontsize=8); axs[1].set_title("…y por emisor (8 más frecuentes)")
-    for a in axs: a.set_xticks([]); a.set_yticks([])
-    plt.tight_layout(); plt.savefig(DIR_RES / "umap.png", dpi=130); plt.close('all')
-except ImportError:
-    print("umap-learn no instalado")
-
 from sklearn.ensemble import RandomForestClassifier
 
-HACER_BASELINE = EXP == "E3"
-if HACER_BASELINE:
-    mfcc = torchaudio.transforms.MFCC(sample_rate=SR, n_mfcc=20, melkwargs=dict(
-        n_fft=2048, hop_length=256, n_mels=64, f_min=2000, f_max=64000)).to(DEVICE)
-    def rasgos(d):
-        out = []
-        for x, _, _ in torch.utils.data.DataLoader(Vocalizaciones(d, False), batch_size=256,
-                                                   num_workers=CFG["num_workers"]):
-            M = mfcc(x.to(DEVICE)); D = torchaudio.functional.compute_deltas(M)
-            out.append(torch.cat([M.mean(2), M.std(2), D.mean(2), D.std(2)], 1).cpu())
-        return torch.cat(out).numpy()
-    Xtr, Xte = rasgos(train), rasgos(test)
-    rf = RandomForestClassifier(500, class_weight="balanced", n_jobs=-1, random_state=0).fit(Xtr, train["y"])
-    p_rf = rf.predict(Xte)
-    base = dict(test_f1_macro=f1_score(test["y"], p_rf, average="macro"),
-                test_balanced_acc=balanced_accuracy_score(test["y"], p_rf))
-    print("E0 (MFCC + RF):", base)
-    (DIR_RESULTADOS_BASE / "E0").mkdir(parents=True, exist_ok=True)
-    (DIR_RESULTADOS_BASE / "E0" / "metricas.json").write_text(json.dumps(base, indent=1, default=float))
+mfcc = torchaudio.transforms.MFCC(sample_rate=SR, n_mfcc=20, melkwargs=dict(
+    n_fft=2048, hop_length=256, n_mels=64, f_min=2000, f_max=64000)).to(DEVICE)
+def rasgos(d):
+    out = []
+    for x, _, _ in torch.utils.data.DataLoader(Vocalizaciones(d, False), batch_size=256,
+                                               num_workers=CFG["num_workers"]):
+        M = mfcc(x.to(DEVICE)); D = torchaudio.functional.compute_deltas(M)
+        out.append(torch.cat([M.mean(2), M.std(2), D.mean(2), D.std(2)], 1).cpu())
+    return torch.cat(out).numpy()
+Xtr, Xte = rasgos(train), rasgos(test)
+rf = RandomForestClassifier(500, class_weight="balanced", n_jobs=-1, random_state=0).fit(Xtr, train["y"])
+p_rf = rf.predict(Xte)
+base = dict(test_f1_macro=f1_score(test["y"], p_rf, average="macro"),
+            test_balanced_acc=balanced_accuracy_score(test["y"], p_rf))
+print("E0 (MFCC + RF):", base)
+(DIR_RESULTADOS_BASE / "E0").mkdir(parents=True, exist_ok=True)
+(DIR_RESULTADOS_BASE / "E0" / "metricas.json").write_text(json.dumps(base, indent=1, default=float))
 
 try:
     from IPython.display import Audio, display

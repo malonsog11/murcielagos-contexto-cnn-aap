@@ -17,7 +17,7 @@ y **qué individuo** la emite (13 murciélagos).
 - **Entrada:** espectrograma log-Mel de 1 s (1 × 128 × 500), calculado en GPU.
 - **Modelo:** EfficientNet-B0 preentrenada en ImageNet (fine-tuning en dos fases), con dos cabezas: contexto y emisor.
 - **Evaluación:** F1 macro y balanced accuracy en un test separado por grupos (colonia + día + hora), frente a un
-  baseline clásico (MFCC + Random Forest), una ResNet-18 y el resultado publicado (MFCC + GMM, 61 % en 4 contextos).
+  baseline clásico (MFCC + Random Forest) y el resultado publicado (MFCC + GMM, 61 % en 4 contextos).
 
 ## Resultados
 
@@ -39,8 +39,8 @@ Test (6.958 llamadas de grupos colonia + día + hora no vistos en entrenamiento)
 - Entrenamiento: early stopping en la época 24; el mejor modelo en validación es el de la época 18
   ([curvas](resultados/entrenamiento/E3/curvas.png)).
 
-Resultados de cada experimento: [`resultados/entrenamiento/`](resultados/entrenamiento/) (métricas, curvas, matriz de
-confusión, Grad-CAM y modelo).
+Ficheros: [`resultados/entrenamiento/E3/`](resultados/entrenamiento/E3/) (métricas, historial, curvas, matriz de
+confusión, Grad-CAM y modelo) y [`resultados/entrenamiento/E0/`](resultados/entrenamiento/E0/).
 
 ## Presentación
 
@@ -66,31 +66,20 @@ python reproducir.py
 4. descarga los pesos de ImageNet;
 5. entrena y evalúa el modelo principal (E3) y el baseline clásico (E0).
 
-Los resultados quedan en `resultados/entrenamiento/<EXP>/`: `metricas.json`, curvas, matriz de confusión, Grad-CAM,
-UMAP, una demo y el modelo (`mejor_modelo.pt`). Cada paso se salta si ya está hecho y todo se puede interrumpir y
+Los resultados quedan en `resultados/entrenamiento/E3/` y `E0/`: `metricas.json`, curvas, matriz de confusión,
+Grad-CAM, una demo y el modelo (`mejor_modelo.pt`). Cada paso se salta si ya está hecho y todo se puede interrumpir y
 relanzar: la descarga continúa donde se quedó y el entrenamiento retoma desde la última época.
 
 | Comando | Qué hace |
 |---|---|
-| `python reproducir.py` | Datos + E3 (incluye E0) |
-| `python reproducir.py --exp E1 E2` | Datos + las variantes indicadas (ver abajo) |
-| `python reproducir.py --todos` | Datos + todas las variantes E1–E7 |
+| `python reproducir.py` | Datos + entrenamiento y evaluación de E3 y E0 |
 | `python reproducir.py --prueba` | Prueba rápida del flujo completo con 600 llamadas (unos minutos, sin GPU) |
 | `python reproducir.py --solo-datos` | Solo prepara datos y pesos |
 
-En este trabajo se han ejecutado **E0 y E3**. El código incluye además las variantes E1–E7, preparadas para un
-estudio de ablación que queda como trabajo futuro (no hay resultados de ellas):
-
 | EXP | Descripción |
 |---|---|
-| E0 | MFCC + Random Forest (baseline clásico; se calcula con E3) |
-| E1 | ResNet-18 desde cero, sin aumentación |
-| E2 | ResNet-18 preentrenada en ImageNet |
+| E0 | MFCC + Random Forest (baseline clásico) |
 | **E3** | **EfficientNet-B0 preentrenada + aumentación + multitarea (modelo principal)** |
-| E4a / E4b | E3 con espectrograma lineal / PCEN en lugar de Mel |
-| E5 | E3 limitando el audio a ≤ 22 kHz (rango audible) |
-| E6 | E3 sin la tarea de emisor |
-| E7 | E3 con división por colonia completa (grupos nunca vistos) |
 
 **Nota:** la división entrenamiento/validación/test se calcula con semilla fija, pero versiones distintas de pandas o
 scikit-learn pueden producir otra partición. Las cifras de la tabla se obtuvieron en Kaggle; para reproducirlas
@@ -103,7 +92,7 @@ Los resultados de la tabla se obtuvieron con `notebooks/entrenamiento_kaggle.ipy
 1. Preparar los datos con `python reproducir.py --solo-datos` y `python src/empaquetar_datos.py`.
 2. Subir dos Datasets privados: **Murcielagos** (`data/murcielagos_datos.zip`) y **pesos-imagenet** (`pesos_imagenet/`).
 3. `File → Import Notebook` → el `.ipynb`; `Add Input` → los dos datasets; `Accelerator → GPU T4 x2`.
-4. Elegir `EXP` en la celda **Configuración** y `Save Version → Save & Run All (Commit)`.
+4. `Save Version → Save & Run All (Commit)`.
 
 ### Determinismo
 
@@ -120,17 +109,17 @@ src/
   descargar_metadatos.py        metadatos e índice de ficheros de figshare
   eda.py                        análisis exploratorio, figuras y selección de las 34.800 llamadas
   descargar_audios.py           descarga selectiva de los zip remotos, recorte de voz y remuestreo 250 → 128 kHz
-  descargar_pesos.py            pesos de ImageNet (EfficientNet-B0, ResNet-18)
-  entrenar.py                   entrenamiento y evaluación de un experimento (generado desde el notebook)
+  descargar_pesos.py            pesos de ImageNet (EfficientNet-B0)
+  entrenar.py                   entrenamiento y evaluación de E3 y E0 (generado desde el notebook)
   empaquetar_datos.py           zip de datos para Kaggle
   figuras_presentacion.py       figuras de la presentación
 notebooks/
   entrenamiento_kaggle.ipynb    el mismo pipeline como notebook para Kaggle
   construir_notebook.py         fuente única: genera el notebook y src/entrenar.py
 data/manifest_opcionB.csv     las 34.800 llamadas usadas (contexto, emisor, colonia, segmentos de voz)
-docs/documentacion_tecnica.md datos, división, entrada, arquitectura, entrenamiento, evaluación y experimentos
+docs/documentacion_tecnica.md datos, división, entrada, arquitectura, entrenamiento, evaluación y resultados
 figuras/eda/                  figuras del análisis exploratorio
-resultados/                   resumen del EDA y resultados de cada experimento
+resultados/                   resumen del EDA y resultados de E3 y E0
 presentacion/                 diapositivas (fuente) y figuras
 ```
 

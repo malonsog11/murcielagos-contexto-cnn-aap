@@ -31,18 +31,18 @@ md(r"""
 Clasificación del **contexto social** (10 clases) y del **emisor** de vocalizaciones de murciélago egipcio de la fruta
 (*Rousettus aegyptiacus*), dataset de Prat et al. (2017), *Scientific Data*, licencia CC0.
 
-**Pipeline:** audio recortado (128 kHz) → espectrograma (Mel / lineal / PCEN) en GPU → CNN preentrenada (timm)
-con **dos cabezas** (contexto + emisor) → métricas, matriz de confusión, Grad-CAM, UMAP y demo.
+**Pipeline:** audio recortado (128 kHz) → espectrograma log-Mel en GPU → EfficientNet-B0 preentrenada (timm)
+con **dos cabezas** (contexto + emisor), comparada con un baseline MFCC + Random Forest → métricas, matriz de confusión, Grad-CAM y demo.
 
 ### Cómo ejecutarlo (solo en Kaggle)
 1. Datasets privados (se suben una vez):
    - **Murcielagos**: `murcielagos_datos.zip` (34.800 audios + manifest, generado con `src/`).
-   - **pesos-imagenet**: `efficientnet_b0.safetensors` y `resnet18.safetensors` (pesos de ImageNet, para no necesitar Internet).
+   - **pesos-imagenet**: `efficientnet_b0.safetensors` (pesos de ImageNet, para no necesitar Internet).
 2. `File → Import Notebook` → este `.ipynb`. En el panel derecho: `Add Input → Your Datasets` → los dos datasets;
    `Settings → Accelerator → GPU T4 x2`. Internet no hace falta.
-3. Elegir `EXP` en la celda **Configuración** y pulsar `Save Version → Save & Run All (Commit)`: se ejecuta en segundo
+3. Pulsar `Save Version → Save & Run All (Commit)`: se ejecuta en segundo
    plano (hasta 12 h) aunque se cierre el navegador o se apague el PC.
-4. Los resultados (métricas, figuras, pesos) quedan en la pestaña **Output** de esa versión: `resultados/<EXP>/`.
+4. Los resultados (métricas, figuras, pesos) quedan en la pestaña **Output** de esa versión: `resultados/E3/` y `resultados/E0/`.
 """)
 
 md("## 0. Entorno")
@@ -107,17 +107,11 @@ manifest.groupby("NombreContexto").size().sort_values()
 """)
 
 md(r"""
-## 2. Configuración y experimentos
+## 2. Configuración
 
-| EXP | Descripción |
-|---|---|
-| E1 | ResNet-18 desde cero, sin augmentation (baseline profundo) |
-| E2 | ResNet-18 preentrenada (ImageNet) |
-| E3 | **EfficientNet-B0 preentrenada + augmentation + multitarea (modelo principal)** |
-| E4a / E4b | E3 con espectrograma lineal / PCEN en vez de Mel |
-| E5 | E3 con audio limitado a banda audible (≤ 22 kHz) |
-| E6 | E3 monotarea (solo contexto) |
-| E7 | E3 con split estricto por tratamiento (grupos de murciélagos nunca vistos) |
+Dos modelos, evaluados sobre la misma partición de test:
+- **E3**: EfficientNet-B0 preentrenada en ImageNet, con aumentación de datos y multitarea (contexto + emisor).
+- **E0**: baseline clásico (MFCC + Random Forest).
 
 El baseline clásico **E0** (MFCC + Random Forest) está al final del notebook.
 """)
@@ -128,29 +122,18 @@ AGRESIVOS = ["Feeding", "Fighting", "Mating protest", "Sleeping"]  # comparables
 
 BASE = dict(
     arquitectura="efficientnet_b0", preentrenado=True,
-    espectrograma="mel",            # "mel" | "lineal" | "pcen"
-    fmax=64_000,                    # Hz (E5: 22_000)
+    espectrograma="mel",
+    fmax=64_000,                    # Hz
     ventana_s=1.0,                  # duración de la entrada
     augment=True, mixup=0.0,
     multitarea=True, lambda_emisor=0.5, min_llamadas_emisor=300,
-    split="hora",                   # "hora" (tratamiento+día+hora) | "dia" | "tratamiento"
+    split="hora",                   # grupo = tratamiento + día + hora
     epocas=30, epocas_congelado=2, batch=64, lr=1e-3, lr_backbone=3e-4,
     weight_decay=1e-2, label_smoothing=0.1, paciencia=6,
     num_workers=2, semilla=42, max_lotes_epoca=None,
 )
-EXPERIMENTOS = {
-    "E1": dict(arquitectura="resnet18", preentrenado=False, augment=False, multitarea=False),
-    "E2": dict(arquitectura="resnet18", preentrenado=True, augment=False, multitarea=False),
-    "E3": dict(),
-    "E4a": dict(espectrograma="lineal"),
-    "E4b": dict(espectrograma="pcen"),
-    "E5": dict(fmax=22_000),
-    "E6": dict(multitarea=False),
-    "E7": dict(split="tratamiento"),
-}
-
-EXP = os.environ.get("MURCIELAGOS_EXP", "E3")   # <<< elegir experimento (en local: reproducir.py --exp)
-CFG = {**BASE, **EXPERIMENTOS[EXP]}
+EXP = "E3"
+CFG = dict(BASE)
 if PRUEBA:  # prueba rápida: 1 época de 3 lotes
     CFG.update(epocas=1, epocas_congelado=1, batch=8, max_lotes_epoca=3, num_workers=0, min_llamadas_emisor=1)
 DIR_RES = DIR_RESULTADOS_BASE / EXP
@@ -167,11 +150,9 @@ md(r"""
 ## 3. División train / val / test por grupos
 
 Llamadas consecutivas del mismo grupo son casi idénticas: si se reparten entre train y test, la métrica sale inflada.
-- **`hora`** (por defecto): grupo = tratamiento + día + hora. Las ráfagas de llamadas consecutivas nunca se separan.
+- Grupo = tratamiento + día + hora. Las ráfagas de llamadas consecutivas nunca se separan.
   Se eligió frente a `dia` porque **386 de las 504 llamadas de *Separation* ocurrieron en un único día** (un solo episodio):
   agrupando por día, esa clase acababa casi entera en una partición (9 ejemplos en test).
-- **`dia`**: grupo = tratamiento + día (más estricto, pero desequilibra las clases concentradas en pocos episodios).
-- **`tratamiento`** (E7): grupo = tratamiento completo. Mide la generalización a colonias no vistas.
 
 Se usa `StratifiedGroupKFold` (1/5 test y, del resto, 1/5 validación), probando 50 semillas y eligiendo la que deja
 cada clase más cerca de su proporción esperada.
@@ -179,11 +160,7 @@ cada clase más cerca de su proporción esperada.
 code(r"""
 df = manifest.copy()
 _t = pd.to_datetime(df["RecTime"])
-df["grupo"] = df["Treatment"].astype(str) + {
-    "hora": "_" + _t.dt.strftime("%Y-%m-%d_%H"),
-    "dia": "_" + _t.dt.strftime("%Y-%m-%d"),
-    "tratamiento": "",
-}[CFG["split"]]
+df["grupo"] = df["Treatment"].astype(str) + "_" + _t.dt.strftime("%Y-%m-%d_%H")
 df["y"] = df["NombreContexto"].map({c: i for i, c in enumerate(CLASES)})
 
 def separar(d, semilla, intentos=50):
@@ -223,7 +200,7 @@ md(r"""
 ## 4. Dataset y espectrogramas
 
 - **Entrada fija de `ventana_s` segundos.** En entrenamiento la ventana se coloca aleatoriamente, sesgada hacia un segmento de voz; en evaluación se toma el inicio del recorte (que empieza en la primera sílaba).
-- El espectrograma se calcula **en la GPU por lotes** (torchaudio), así cambiar de Mel a lineal o PCEN no requiere reprocesar los datos.
+- El espectrograma se calcula **en la GPU por lotes** (torchaudio).
 - Normalización por ejemplo (media 0, desviación 1 en dB): robusta a diferencias de ganancia entre micrófonos.
 """)
 code(r"""
@@ -277,25 +254,11 @@ class Espectrograma(nn.Module):
         self.stft = torchaudio.transforms.Spectrogram(n_fft=n_fft, hop_length=256, power=2.0)
         self.mel = torchaudio.transforms.MelScale(n_mels=n_bins, sample_rate=SR, f_min=fmin,
                                                   f_max=fmax, n_stft=n_fft // 2 + 1)
-        self.bin_min = int(fmin / (SR / 2) * (n_fft // 2))
-        self.bin_max = int(fmax / (SR / 2) * (n_fft // 2)) + 1
-    def pcen(self, E, s=0.025, alpha=0.98, delta=2.0, r=0.5, eps=1e-6):
-        # Per-Channel Energy Normalization (Lostanlen et al., 2019): suavizado IIR en el tiempo
-        M = torch.empty_like(E); M[..., 0] = E[..., 0]
-        for t in range(1, E.shape[-1]):
-            M[..., t] = (1 - s) * M[..., t - 1] + s * E[..., t]
-        return (E / (eps + M) ** alpha + delta) ** r - delta ** r
     def forward(self, x):                                  # x: (B, T)
         S = self.stft(x)                                   # (B, 513, frames)
-        if self.tipo == "lineal":
-            S = F.adaptive_avg_pool1d(S[:, self.bin_min:self.bin_max].transpose(1, 2), self.n_bins).transpose(1, 2)
-            S = 10 * torch.log10(S + 1e-10)
-        elif self.tipo == "pcen":
-            S = self.pcen(self.mel(S) * (2 ** 31))
-        else:
-            S = 10 * torch.log10(self.mel(S) + 1e-10)
-        if self.tipo != "pcen":  # suelo de 80 dB bajo el máximo: el relleno de ceros no domina la normalización
-            S = torch.maximum(S, S.amax((1, 2), keepdim=True) - self.top_db)
+        S = 10 * torch.log10(self.mel(S) + 1e-10)
+        # suelo de 80 dB bajo el máximo: el relleno de ceros no domina la normalización
+        S = torch.maximum(S, S.amax((1, 2), keepdim=True) - self.top_db)
         S = S.unsqueeze(1)                                 # (B, 1, F, T)
         m, sd = S.mean((2, 3), keepdim=True), S.std((2, 3), keepdim=True)
         return (S - m) / (sd + 1e-5)
@@ -597,28 +560,6 @@ plt.suptitle("Grad-CAM: ¿en qué se fija la red? (aciertos en test)")
 plt.tight_layout(); plt.savefig(DIR_RES / "grad_cam.png", dpi=130); plt.show()
 """)
 
-md("**Espacio latente (UMAP):** ¿se agrupan las llamadas por contexto? ¿Y por emisor?")
-code(r"""
-try:
-    import umap
-    Z = umap.UMAP(n_neighbors=30, min_dist=0.1, random_state=0).fit_transform(R["emb"])
-    fig, axs = plt.subplots(1, 2, figsize=(15, 6))
-    for k, c in enumerate(CLASES):
-        mk = y == k
-        axs[0].scatter(Z[mk, 0], Z[mk, 1], s=3, alpha=0.5, label=c)
-    axs[0].legend(markerscale=4, fontsize=8); axs[0].set_title("Embeddings de test coloreados por contexto")
-    em_test = test["Emitter"].values
-    top = pd.Series(em_test[em_test > 0]).value_counts().index[:8]
-    for e in top:
-        mk = em_test == e
-        axs[1].scatter(Z[mk, 0], Z[mk, 1], s=3, alpha=0.5, label=f"bat {e}")
-    axs[1].legend(markerscale=4, fontsize=8); axs[1].set_title("…y por emisor (8 más frecuentes)")
-    for a in axs: a.set_xticks([]); a.set_yticks([])
-    plt.tight_layout(); plt.savefig(DIR_RES / "umap.png", dpi=130); plt.show()
-except ImportError:
-    print("umap-learn no instalado")
-""")
-
 md(r"""
 ## 9. Baseline clásico (E0): MFCC + Random Forest
 
@@ -628,25 +569,23 @@ con pesos de clase. Mismo split que el modelo profundo.
 code(r"""
 from sklearn.ensemble import RandomForestClassifier
 
-HACER_BASELINE = EXP == "E3"
-if HACER_BASELINE:
-    mfcc = torchaudio.transforms.MFCC(sample_rate=SR, n_mfcc=20, melkwargs=dict(
-        n_fft=2048, hop_length=256, n_mels=64, f_min=2000, f_max=64000)).to(DEVICE)
-    def rasgos(d):
-        out = []
-        for x, _, _ in torch.utils.data.DataLoader(Vocalizaciones(d, False), batch_size=256,
-                                                   num_workers=CFG["num_workers"]):
-            M = mfcc(x.to(DEVICE)); D = torchaudio.functional.compute_deltas(M)
-            out.append(torch.cat([M.mean(2), M.std(2), D.mean(2), D.std(2)], 1).cpu())
-        return torch.cat(out).numpy()
-    Xtr, Xte = rasgos(train), rasgos(test)
-    rf = RandomForestClassifier(500, class_weight="balanced", n_jobs=-1, random_state=0).fit(Xtr, train["y"])
-    p_rf = rf.predict(Xte)
-    base = dict(test_f1_macro=f1_score(test["y"], p_rf, average="macro"),
-                test_balanced_acc=balanced_accuracy_score(test["y"], p_rf))
-    print("E0 (MFCC + RF):", base)
-    (DIR_RESULTADOS_BASE / "E0").mkdir(parents=True, exist_ok=True)
-    (DIR_RESULTADOS_BASE / "E0" / "metricas.json").write_text(json.dumps(base, indent=1, default=float))
+mfcc = torchaudio.transforms.MFCC(sample_rate=SR, n_mfcc=20, melkwargs=dict(
+    n_fft=2048, hop_length=256, n_mels=64, f_min=2000, f_max=64000)).to(DEVICE)
+def rasgos(d):
+    out = []
+    for x, _, _ in torch.utils.data.DataLoader(Vocalizaciones(d, False), batch_size=256,
+                                               num_workers=CFG["num_workers"]):
+        M = mfcc(x.to(DEVICE)); D = torchaudio.functional.compute_deltas(M)
+        out.append(torch.cat([M.mean(2), M.std(2), D.mean(2), D.std(2)], 1).cpu())
+    return torch.cat(out).numpy()
+Xtr, Xte = rasgos(train), rasgos(test)
+rf = RandomForestClassifier(500, class_weight="balanced", n_jobs=-1, random_state=0).fit(Xtr, train["y"])
+p_rf = rf.predict(Xte)
+base = dict(test_f1_macro=f1_score(test["y"], p_rf, average="macro"),
+            test_balanced_acc=balanced_accuracy_score(test["y"], p_rf))
+print("E0 (MFCC + RF):", base)
+(DIR_RESULTADOS_BASE / "E0").mkdir(parents=True, exist_ok=True)
+(DIR_RESULTADOS_BASE / "E0" / "metricas.json").write_text(json.dumps(base, indent=1, default=float))
 """)
 
 md(r"""
@@ -654,7 +593,7 @@ md(r"""
 
 Elige una llamada **de test** (la red no la ha visto), la reproduce **ralentizada ×10** para que entre en el rango
 audible humano y muestra su espectrograma junto a las 3 predicciones más probables. Ejecutar varias veces en directo.
-Cada ejecución guarda la figura en `resultados/<EXP>/demo_<n>.png` (captura de respaldo para la presentación).
+Cada ejecución guarda la figura en `resultados/E3/demo_<n>.png` (captura de respaldo para la presentación).
 """)
 code(r"""
 try:
@@ -702,7 +641,7 @@ def demo(indice=None):
 demo()
 """)
 
-md("## 11. Tabla comparativa de todos los experimentos ejecutados")
+md("## 11. Comparación E0 / E3")
 code(r"""
 filas = []
 for p in sorted(DIR_RESULTADOS_BASE.glob("*/metricas.json")):
@@ -737,7 +676,7 @@ def como_script(ruta: Path) -> None:
     partes = [src for tipo, src in CELDAS if tipo == "code"]
     # las expresiones finales de celda se muestran en Jupyter; en script no hacen falta
     cabecera = ('"""Entrenamiento y evaluación de un experimento en local (generado desde notebooks/construir_notebook.py).\n\n'
-                'No se edita a mano. Se ejecuta a través de reproducir.py, que fija MURCIELAGOS_REPO y MURCIELAGOS_EXP.\n"""\n'
+                'No se edita a mano. Se ejecuta a través de reproducir.py, que fija MURCIELAGOS_REPO.\n"""\n'
                 'import matplotlib\nmatplotlib.use("Agg")\n\n')
     ruta.write_text(cabecera + "\n\n".join(partes).replace("plt.show()", "plt.close('all')") + "\n")
     print("Script:", ruta)

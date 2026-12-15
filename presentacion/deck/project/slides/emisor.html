@@ -1,15 +1,11 @@
 <section id="emisor" class="claro">
 <p class="cejilla">Reserva · Emisor</p>
-<div class="dividido">
-<div class="texto">
 <h2>¿Tiene cada murciélago su propia voz?</h2>
-<div class="fila" style="flex-direction:column;gap:20px;">
+<div class="fila" style="flex:1;align-items:center;">
 <div class="tarjeta"><p class="cifra">69,8 %</p><p>Balanced accuracy del emisor entre 13 individuos (azar: 7,7 %)</p></div>
 <div class="tarjeta"><p class="cifra">88,5 %</p><p>El emisor real está entre las 3 primeras opciones</p></div>
+<div class="tarjeta"><p class="cifra">1 red</p><p>La misma red predice contexto y emisor, con dos cabezas sobre el mismo embedding</p></div>
 </div>
-<p class="pequeno">Referencia: Prat et al. 2016, 71 % con 7 individuos y 56 % con 15.</p>
-</div>
-<div class="hueco" style="height:640px;"><p>UMAP de los embeddings coloreado por emisor<br>resultados/E3/umap.png</p></div>
-</div>
-<aside>Presenta David. Si los puntos de un mismo murciélago se agrupan en el UMAP, la red ha aprendido rasgos individuales de la voz. Nosotros usamos 13 individuos (los que tienen al menos 300 llamadas con emisor conocido), frente a 7 del artículo de 2016.</aside>
+<p class="pequeno">Referencia: Prat et al. 2016, 71 % con 7 individuos y 56 % con 15. Nosotros: 13 individuos con al menos 300 llamadas de emisor conocido.</p>
+<aside>Presenta David. Resultado de la segunda cabeza: cada murciélago tiene rasgos propios en la voz que la red reconoce. Se evalúa solo en las 2.053 llamadas de test con emisor conocido.</aside>
 </section>

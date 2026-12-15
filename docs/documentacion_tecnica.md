@@ -64,8 +64,6 @@ día: agrupando por día, el test se quedaba con solo 9 ejemplos de esa clase.
 | Validación | 5.600 | 114 |
 | Test | 6.958 | 98 |
 
-E7 usa una división más estricta, por colonia completa, para medir la generalización a grupos nunca vistos.
-
 ## 4. Representación de entrada
 
 - **Ventana de 1 s.** En entrenamiento se coloca al azar, centrada en una sílaba el 70 % de las veces; en evaluación, al
@@ -73,7 +71,7 @@ E7 usa una división más estricta, por colonia completa, para medir la generali
 - **Espectrograma en GPU por lotes** (torchaudio): STFT con n_fft = 2048 (16 ms, 62,5 Hz por bin) y hop = 256 (2 ms);
   128 bandas Mel entre 2 y 64 kHz; escala en dB con suelo de 80 dB bajo el máximo.
 - **Normalización por ejemplo** (media 0, desviación 1), para no depender de la ganancia de cada micrófono.
-- Tensor de entrada: **1 × 128 × 500**. Las variantes lineal y PCEN (E4) se eligen con un parámetro, sin reprocesar datos.
+- Tensor de entrada: **1 × 128 × 500**.
 
 ## 5. Modelo
 
@@ -88,7 +86,7 @@ E7 usa una división más estricta, por colonia completa, para medir la generali
 | Pooling global medio + dropout 0,3 | 1.280 |
 | Cabeza de contexto (lineal) / cabeza de emisor (lineal) | 10 / 13 logits |
 
-4,0 M de parámetros en el backbone (ResNet-18, usada como referencia en E1 y E2, tiene 11,2 M). Cada bloque MBConv
+4,0 M de parámetros en el backbone. Cada bloque MBConv
 expande canales con una conv 1×1, aplica una convolución depthwise, recalibra los canales con Squeeze-and-Excitation y
 proyecta con una conv 1×1 lineal, con atajo residual cuando coinciden dimensiones.
 
@@ -114,31 +112,34 @@ desde la época siguiente.
   contextos agresivos (comparación con Prat et al. 2016) y, para el emisor, balanced accuracy y top-3.
 - **Matriz de confusión** normalizada.
 - **Grad-CAM** sobre el último mapa de activaciones: qué zonas de tiempo y frecuencia usa la red.
-- **UMAP** de los embeddings de test, coloreados por contexto y por emisor.
 - **Demo:** una llamada de test al azar, reproducida 10 veces más lenta, con sus 3 predicciones más probables.
 
-## 8. Experimentos
+## 8. Resultados
 
-Se han ejecutado E0 (baseline clásico) y E3 (modelo principal). E1–E7 están implementados como variantes de
-configuración para un estudio de ablación futuro y no tienen resultados.
+Dos modelos sobre la misma partición de test (6.958 llamadas):
 
-| EXP | Cambio respecto a E3 | Pregunta |
-|---|---|---|
-| E0 | MFCC (media, desviación y deltas) + Random Forest | ¿Qué consigue un método clásico con el mismo split? |
-| E1 | ResNet-18 desde cero, sin aumentación ni multitarea | Baseline profundo |
-| E2 | ResNet-18 preentrenada, sin aumentación ni multitarea | ¿Ayuda el preentrenamiento? |
-| **E3** | — | **Modelo principal** |
-| E4a / E4b | Espectrograma lineal / PCEN | ¿Es adecuada la escala Mel, pensada para el oído humano? |
-| E5 | Banda limitada a ≤ 22 kHz | ¿Importa el contenido ultrasónico? |
-| E6 | Sin la cabeza de emisor | ¿Ayuda la multitarea al contexto? |
-| E7 | División por colonia completa | ¿Generaliza a grupos nunca vistos? |
+| Modelo | F1 macro | Balanced acc. | BA 4 contextos agresivos | Emisor BA (13) | Emisor top-3 |
+|---|---|---|---|---|---|
+| Azar | 0,10 | 10 % | 25 % | 7,7 % | 23 % |
+| E0 · MFCC (media, desviación y deltas) + Random Forest | 0,397 | 39,3 % | — | — | — |
+| **E3 · EfficientNet-B0 multitarea** | **0,530** | **52,9 %** | **71,2 %** | **69,8 %** | **88,5 %** |
+
+Referencia publicada (Prat et al. 2016, MFCC + GMM): 61 % en los 4 contextos agresivos; 71 % de emisor con 7
+individuos y 56 % con 15. Comparación orientativa: distinto conjunto de individuos y de clases.
+
+- **Entrenamiento:** early stopping en la época 24; se conserva la época 18 (F1 de validación 0,531). La validación se
+  estabiliza desde la época 10 mientras la pérdida de entrenamiento sigue bajando.
+- **Por clase (recall en test):** Isolation 0,96 · Separation 0,92 · Fighting 0,72 · Feeding 0,69 · Mating protest 0,58 ·
+  Sleeping 0,58 · Threat-like 0,36 · Biting 0,30 · Kissing 0,16 · Grooming 0,03.
+- **Errores:** Grooming, Kissing y Biting se predicen como Sleeping en un 42–44 %; Threat-like como Fighting en un 31 %.
+- **Grad-CAM:** las activaciones caen sobre las sílabas y sus armónicos, no sobre el relleno ni el fondo.
 
 ## 9. Limitaciones
 
 - Una sola especie, en cautividad: los resultados no se trasladan directamente a murciélagos salvajes ni a otras especies.
 - El modelo aprende correlaciones entre sonido y situación, no significado.
-- Posibles atajos (individuo, colonia, sesión de grabación): se inspeccionan con Grad-CAM; medirlos con una división
-  por colonia completa (E7) queda como trabajo futuro.
+- Posibles atajos (individuo, colonia, sesión de grabación): la división por grupos evita mezclar ráfagas, pero el test
+  comparte colonias con el entrenamiento. *Separation* (0,92) concentra 386 de sus 504 llamadas en un solo episodio.
 - Etiquetas con un ~4 % de error estimado en contexto.
 
 ## 10. Referencias
@@ -146,9 +147,6 @@ configuración para un estudio de ablación futuro y no tienen resultados.
 - Prat, Y., Taub, M., Pratt, E. y Yovel, Y. (2017). An annotated dataset of Egyptian fruit bat vocalizations across varying contexts and during vocal ontogeny. *Scientific Data*, 4, 170143.
 - Prat, Y., Taub, M. y Yovel, Y. (2016). Everyday bat vocalizations contain information about emitter, addressee, context, and behavior. *Scientific Reports*, 6, 39419.
 - Tan, M. y Le, Q. (2019). EfficientNet: Rethinking model scaling for convolutional neural networks. *ICML*.
-- He, K. et al. (2016). Deep residual learning for image recognition. *CVPR*.
 - Hu, J., Shen, L. y Sun, G. (2018). Squeeze-and-excitation networks. *CVPR*.
 - Park, D. S. et al. (2019). SpecAugment: A simple data augmentation method for automatic speech recognition. *Interspeech*.
 - Selvaraju, R. R. et al. (2017). Grad-CAM: Visual explanations from deep networks via gradient-based localization. *ICCV*.
-- Lostanlen, V. et al. (2019). Per-channel energy normalization: Why and how. *IEEE Signal Processing Letters*.
-- McInnes, L., Healy, J. y Melville, J. (2018). UMAP: Uniform manifold approximation and projection for dimension reduction. *arXiv:1802.03426*.

@@ -1,5 +1,4 @@
 # Versiones con las que se ha probado el proyecto (Python 3.12).
-# En Colab, torch/torchaudio ya vienen instalados con soporte GPU: el notebook solo instala timm, umap-learn y remotezip.
 
 # Datos y análisis exploratorio
 pandas==3.1.2
@@ -18,4 +17,3 @@ torchaudio==2.11.1
 torchvision==0.29.2
 timm==1.0.32
 scikit-learn==1.10.0
-umap-learn==0.6.0
