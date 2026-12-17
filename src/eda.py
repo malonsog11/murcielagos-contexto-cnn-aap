@@ -1,7 +1,7 @@
 """Análisis exploratorio (EDA) de las anotaciones del dataset de murciélagos.
 
 Lee data/metadata/{Annotations,FileInfo}.csv y genera:
-  - figuras/eda/*.png            figuras para la memoria y la presentación
+  - figuras/eda/*.png            figuras del análisis exploratorio
   - resultados/eda_resumen.json  cifras clave
   - data/metadata/seleccion_opcionB.csv  anotaciones de las 10 clases elegidas
     (con Sleeping submuestreado), listas para descargar los audios necesarios

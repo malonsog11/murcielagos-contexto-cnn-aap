@@ -23,8 +23,5 @@ logs/
 # Estado de entrenamiento de Kaggle (pesado, solo sirve para reanudar)
 resultados/**/estado.pt
 
-# Fuentes de la presentación (solo se versiona presentacion/presentacion.pptx)
-presentacion/deck/
-presentacion/figuras/
-presentacion/guion.md
-presentacion/Guion_presentacion.docx
+# Material de la presentación (no se versiona)
+presentacion/

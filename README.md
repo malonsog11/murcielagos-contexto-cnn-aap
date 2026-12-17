@@ -42,10 +42,6 @@ Test (6.958 llamadas de grupos colonia + día + hora no vistos en entrenamiento)
 Ficheros: [`resultados/entrenamiento/E3/`](resultados/entrenamiento/E3/) (métricas, historial, curvas, matriz de
 confusión, Grad-CAM y modelo) y [`resultados/entrenamiento/E0/`](resultados/entrenamiento/E0/).
 
-## Presentación
-
-[`presentacion/presentacion.pptx`](presentacion/presentacion.pptx), con las notas del orador.
-
 ## Reproducir
 
 Requisitos: Python 3.12 (probado; 3.11 o superior) y ~10 GB de disco. Con GPU NVIDIA el entrenamiento es unas 10 veces más rápido.
@@ -118,7 +114,6 @@ data/manifest_opcionB.csv     las 34.800 llamadas usadas (contexto, emisor, colo
 docs/documentacion_tecnica.md datos, división, entrada, arquitectura, entrenamiento, evaluación y resultados
 figuras/eda/                  figuras del análisis exploratorio
 resultados/                   resumen del EDA y resultados de E3 y E0
-presentacion/presentacion.pptx  diapositivas
 ```
 
 ## Referencias

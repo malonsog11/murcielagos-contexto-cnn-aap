@@ -593,7 +593,7 @@ md(r"""
 
 Elige una llamada **de test** (la red no la ha visto), la reproduce **ralentizada ×10** para que entre en el rango
 audible humano y muestra su espectrograma junto a las 3 predicciones más probables. Ejecutar varias veces en directo.
-Cada ejecución guarda la figura en `resultados/E3/demo_<n>.png` (captura de respaldo para la presentación).
+Cada ejecución guarda la figura en `resultados/E3/demo_<n>.png`.
 """)
 code(r"""
 try:
