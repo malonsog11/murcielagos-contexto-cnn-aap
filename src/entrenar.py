@@ -1,6 +1,7 @@
-"""Entrenamiento y evaluación de E3 (y del baseline E0) en local (generado desde notebooks/construir_notebook.py).
+"""Entrenamiento y evaluación de E3 (CNN) y del baseline E0 (MFCC + Random Forest) en local.
 
-No se edita a mano. Se ejecuta a través de reproducir.py, que fija MURCIELAGOS_REPO.
+Mismo código que notebooks/entrenamiento_kaggle.ipynb, sección a sección. Se ejecuta a través de
+reproducir.py, que fija MURCIELAGOS_REPO (raíz del repositorio con data/ y pesos_imagenet/).
 """
 import matplotlib
 matplotlib.use("Agg")

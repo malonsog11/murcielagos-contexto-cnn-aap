@@ -231,11 +231,10 @@ src/
   eda.py                        análisis exploratorio, figuras y selección de las 34.800 llamadas
   descargar_audios.py           descarga selectiva de los zip remotos, recorte de voz y remuestreo 250 → 128 kHz
   descargar_pesos.py            pesos de ImageNet (EfficientNet-B0)
-  entrenar.py                   entrenamiento y evaluación de E3 y E0 (generado desde el notebook)
+  entrenar.py                   entrenamiento y evaluación de E3 y E0 (mismo código que el notebook)
   empaquetar_datos.py           zip de datos para Kaggle
 notebooks/
   entrenamiento_kaggle.ipynb    el mismo pipeline como notebook para Kaggle
-  construir_notebook.py         fuente única: genera el notebook y src/entrenar.py
 data/manifest_opcionB.csv     las 34.800 llamadas usadas (contexto, emisor, colonia, segmentos de voz)
 figuras/eda/                  figuras del análisis exploratorio
 resultados/                   resumen del EDA y resultados de E3 y E0

@@ -25,3 +25,4 @@ resultados/**/estado.pt
 
 # Material de la presentación (no se versiona)
 presentacion/
+notebooks/construir_notebook.py
