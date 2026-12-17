@@ -23,16 +23,19 @@ N_PRUEBA = 600  # llamadas descargadas en modo --prueba
 
 
 def paso(titulo: str) -> None:
+    """Imprime un encabezado visible para separar los pasos en la salida."""
     print(f"\n{'=' * 80}\n{titulo}\n{'=' * 80}", flush=True)
 
 
 def ejecutar(script: str, *args: str, env: dict | None = None) -> None:
+    """Ejecuta un script de src/ con el mismo intérprete; detiene el flujo si falla."""
     cmd = [sys.executable, str(RAIZ / "src" / script), *args]
     print("$", " ".join(cmd[1:]), flush=True)
     subprocess.run(cmd, check=True, cwd=RAIZ, env={**os.environ, **(env or {})})
 
 
 def comprobar_dependencias() -> None:
+    """Instala requirements.txt si falta alguno de los módulos necesarios."""
     faltan = [m for m in IMPORTS if importlib.util.find_spec(m) is None]
     if faltan:
         paso(f"Instalando dependencias (faltan: {', '.join(faltan)})")
@@ -40,6 +43,7 @@ def comprobar_dependencias() -> None:
 
 
 def audios_completos() -> bool:
+    """Indica si ya existen en disco todos los audios listados en el manifest."""
     import pandas as pd
     manifest = RAIZ / "data" / "manifest_opcionB.csv"
     if not manifest.exists():
@@ -49,6 +53,7 @@ def audios_completos() -> bool:
 
 
 def preparar_datos(prueba: bool) -> None:
+    """Pasos 1–3: metadatos, análisis exploratorio con selección de llamadas y descarga de audios. Cada paso se salta si ya está hecho; con prueba=True solo se descargan unas pocas llamadas."""
     meta = RAIZ / "data" / "metadata"
     paso("1/4 · Metadatos del dataset (figshare)")
     if (meta / "Annotations.csv").exists() and (meta / "FileInfo.csv").exists():
@@ -73,6 +78,7 @@ def preparar_datos(prueba: bool) -> None:
 
 
 def descargar_pesos() -> None:
+    """Paso 4: pesos de ImageNet para EfficientNet-B0 (necesarios para entrenar sin Internet)."""
     paso("4/4 · Pesos de ImageNet (EfficientNet-B0)")
     destino = RAIZ / "pesos_imagenet"
     if all((destino / f"{a}.safetensors").exists() for a in ["efficientnet_b0"]):
@@ -82,6 +88,7 @@ def descargar_pesos() -> None:
 
 
 def entrenar(prueba: bool) -> None:
+    """Entrena y evalúa E3 (y calcula el baseline E0) ejecutando src/entrenar.py."""
     import torch
     if not torch.cuda.is_available() and not prueba:
         print("\nAVISO: no hay GPU. El entrenamiento tardará unas 10 h en CPU (con GPU, ~1 h).")
@@ -95,6 +102,7 @@ def entrenar(prueba: bool) -> None:
 
 
 def main() -> None:
+    """Lee los argumentos y ejecuta el flujo completo en orden."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--prueba", action="store_true", help="prueba rápida del flujo completo")
     ap.add_argument("--solo-datos", action="store_true", help="preparar datos y pesos sin entrenar")

@@ -15,10 +15,12 @@ CELDAS: list[tuple[str, str]] = []
 
 
 def md(texto: str) -> None:
+    """Añade una celda de texto (Markdown) al notebook."""
     CELDAS.append(("markdown", texto.strip("\n")))
 
 
 def code(texto: str) -> None:
+    """Añade una celda de código al notebook."""
     CELDAS.append(("code", texto.strip("\n")))
 
 
@@ -141,6 +143,7 @@ DIR_RES.mkdir(parents=True, exist_ok=True)
 SR = 128_000
 
 def fijar_semilla(s):
+    '''Fija la semilla de random, NumPy y PyTorch (CPU y GPU) para que la ejecución sea reproducible.'''
     random.seed(s); np.random.seed(s); torch.manual_seed(s); torch.cuda.manual_seed_all(s)
 fijar_semilla(CFG["semilla"])
 print(EXP, json.dumps(CFG, indent=1))
@@ -164,6 +167,7 @@ df["grupo"] = df["Treatment"].astype(str) + "_" + _t.dt.strftime("%Y-%m-%d_%H")
 df["y"] = df["NombreContexto"].map({c: i for i, c in enumerate(CLASES)})
 
 def separar(d, semilla, intentos=50):
+    '''Divide d en dos partes (80/20) sin romper grupos y estratificando por clase. Prueba `intentos` semillas y devuelve (resto, parte) con el reparto más equilibrado.'''
     # Algunas clases (p. ej. Separation) se concentran en pocos días: con una sola semilla el reparto
     # por grupos puede dejar casi todos sus ejemplos en una partición. Se prueban varias semillas y
     # se elige la que deja cada clase más cerca del 20 % esperado (peor clase), sin romper los grupos.
@@ -207,6 +211,7 @@ code(r"""
 N_MUESTRAS = int(CFG["ventana_s"] * SR)
 
 class Vocalizaciones(torch.utils.data.Dataset):
+    '''Dataset de PyTorch: devuelve (audio de 1 s a 128 kHz, contexto, emisor). En entrenamiento la ventana se coloca al azar, centrada en una sílaba el 70 % de las veces; en evaluación, al inicio del recorte. Los audios cortos se rellenan con ceros.'''
     def __init__(self, d, entrenar):
         self.d = d.reset_index(drop=True); self.entrenar = entrenar
     def __len__(self):
@@ -232,6 +237,7 @@ class Vocalizaciones(torch.utils.data.Dataset):
         return torch.from_numpy(x), int(f.y), int(f.y_em)
 
 def cargador(d, entrenar):
+    '''DataLoader de una partición. En entrenamiento usa un WeightedRandomSampler con peso ∝ 1/√frecuencia de la clase.'''
     sampler = None
     if entrenar:  # muestreo balanceado suave: peso ~ 1/sqrt(frecuencia de la clase)
         w = 1 / np.sqrt(d["y"].map(d["y"].value_counts()).values)
@@ -245,6 +251,7 @@ dl_train, dl_val, dl_test = cargador(train, True), cargador(val, False), cargado
 
 code(r"""
 class Espectrograma(nn.Module):
+    '''Audio (B, T) → espectrograma log-Mel normalizado (B, 1, 128, 500), calculado en GPU: STFT, 128 bandas Mel de 2 a 64 kHz, dB con suelo de 80 dB y normalización por ejemplo (media 0, desviación 1).'''
     # STFT a 128 kHz: n_fft=2048 (16 ms, 62,5 Hz/bin), hop=256 (2 ms) -> ~500 frames por segundo.
     # f_min = 2 kHz: por debajo solo hay líneas de ruido del montaje y, con 128 bandas Mel,
     # una resolución menor dejaría bandas vacías.
@@ -264,6 +271,7 @@ class Espectrograma(nn.Module):
         return (S - m) / (sd + 1e-5)
 
 class SpecAugment(nn.Module):
+    '''Aumentación sobre el espectrograma: 2 máscaras de frecuencia (≤ 12 bandas) y 2 de tiempo (≤ 40 frames), distintas para cada ejemplo.'''
     def __init__(self):
         super().__init__()
         self.f = torchaudio.transforms.FrequencyMasking(12, iid_masks=True)
@@ -274,6 +282,7 @@ class SpecAugment(nn.Module):
         return S
 
 def augment_onda(x):
+    '''Aumentación sobre la forma de onda: ganancia aleatoria de ±6 dB y ruido blanco con SNR de 20–40 dB.'''
     # ganancia aleatoria +-6 dB y ruido blanco de baja amplitud (SNR 20-40 dB)
     g = 10 ** (torch.empty(x.shape[0], 1, device=x.device).uniform_(-6, 6) / 20)
     x = x * g
@@ -309,6 +318,7 @@ pooling global y dos cabezas lineales. Se guarda el mapa de activaciones de la �
 """)
 code(r"""
 class RedMurcielagos(nn.Module):
+    '''EfficientNet-B0 (timm, 1 canal de entrada) con pooling global, dropout 0,3 y dos cabezas lineales: contexto y emisor. forward(S) devuelve (logits de contexto, logits de emisor o None, embedding de 1.280); con guardar_mapa=True conserva el último mapa de activaciones para Grad-CAM.'''
     def __init__(self, arq, preentrenado, n_ctx, n_em):
         super().__init__()
         extra = {}
@@ -358,6 +368,7 @@ crit_ctx = nn.CrossEntropyLoss(weight=pesos, label_smoothing=CFG["label_smoothin
 crit_em = nn.CrossEntropyLoss(ignore_index=-100, label_smoothing=CFG["label_smoothing"])
 
 def preparar(x, entrenar):
+    '''Lleva un lote de audio a la GPU y lo convierte en espectrograma; en entrenamiento aplica las aumentaciones (onda y SpecAugment).'''
     x = x.to(DEVICE, non_blocking=True)
     if entrenar and CFG["augment"]:
         x = augment_onda(x)
@@ -368,6 +379,7 @@ def preparar(x, entrenar):
     return S
 
 def perdida(lc, le, y, yem):
+    '''Pérdida multitarea: CE(contexto) + λ · CE(emisor). Los emisores desconocidos (-100) se ignoran.'''
     l = crit_ctx(lc, y)
     if le is not None and (yem != -100).any():
         l = l + CFG["lambda_emisor"] * crit_em(le, yem)
@@ -375,6 +387,7 @@ def perdida(lc, le, y, yem):
 
 @torch.no_grad()
 def evaluar(dl):
+    '''Predice todo un DataLoader. Devuelve un dict con probabilidades (p), etiquetas (y), predicciones (pred), embeddings (emb), F1 macro (f1), balanced accuracy (ba) y, si hay cabeza de emisor, pe e ye.'''
     modelo.eval(); P, Y, PE, YE, EMB = [], [], [], [], []
     for x, y, yem in dl:
         with torch.autocast(DEVICE, enabled=DEVICE == "cuda"):
@@ -391,6 +404,7 @@ def evaluar(dl):
     return out
 
 def optimizador(fase):
+    '''AdamW para la fase indicada: en la fase 1 el backbone está congelado y solo se entrenan las cabezas (lr 1e-3); en la fase 2 se entrena todo, con lr 3e-4 en el backbone. Weight decay 0,01.'''
     bb = list(modelo.backbone.parameters())
     cabezas = [p for n, p in modelo.named_parameters() if not n.startswith("backbone")]
     for p in bb:
@@ -401,12 +415,14 @@ def optimizador(fase):
     return torch.optim.AdamW(grupos, weight_decay=CFG["weight_decay"])
 
 def programacion(opt, ep_inicio_fase, lotes):
+    '''Planificador de la tasa de aprendizaje: warmup lineal de 1 época y decaimiento coseno hasta el final del entrenamiento.'''
     restantes = (CFG["epocas"] - ep_inicio_fase + 1) * lotes
     warm = max(1, lotes)
     return torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1, (s + 1) / warm) *
                                              0.5 * (1 + math.cos(math.pi * min(s, restantes) / restantes)))
 
 def entrenar():
+    '''Bucle de entrenamiento con fine-tuning en dos fases, early stopping sobre el F1 macro de validación y guardado del mejor modelo. Reanudable: guarda el estado completo en estado.pt al final de cada época. Devuelve el historial.'''
     # Al final de cada época guarda el estado completo (estado.pt en /kaggle/working): si la sesión se corta,
     # al volver a ejecutar continúa desde la época siguiente. Si ya terminó, no reentrena.
     ruta_estado = DIR_RES / "estado.pt"
@@ -533,6 +549,7 @@ md(r"""
 """)
 code(r"""
 def grad_cam(x):
+    '''Grad-CAM de una llamada (audio de 1 s). Devuelve (espectrograma, mapa de calor 128 × 500 normalizado a [0, 1], clase predicha): el mapa marca las zonas que más contribuyen a esa clase.'''
     modelo.eval()
     for p in modelo.backbone.parameters():  # por si el entrenamiento acabó con el backbone congelado
         p.requires_grad_(True)
@@ -572,6 +589,7 @@ from sklearn.ensemble import RandomForestClassifier
 mfcc = torchaudio.transforms.MFCC(sample_rate=SR, n_mfcc=20, melkwargs=dict(
     n_fft=2048, hop_length=256, n_mels=64, f_min=2000, f_max=64000)).to(DEVICE)
 def rasgos(d):
+    '''Baseline E0: rasgos MFCC de cada llamada (media y desviación de 20 MFCC y de sus deltas, 80 valores).'''
     out = []
     for x, _, _ in torch.utils.data.DataLoader(Vocalizaciones(d, False), batch_size=256,
                                                num_workers=CFG["num_workers"]):
@@ -607,6 +625,7 @@ ES = {"Separation": "Separación", "Biting": "Mordisco", "Feeding": "Comida", "F
 _n_demo = 0
 
 def demo(indice=None):
+    '''Muestra una llamada de test (al azar o la indicada): su audio ralentizado ×10, su espectrograma y las 3 predicciones más probables. Guarda la figura en resultados/E3/demo_<n>.png.'''
     global _n_demo
     i = int(np.random.randint(len(test))) if indice is None else indice
     fila = test.iloc[i]
@@ -656,6 +675,7 @@ tabla[cols].round(3)
 
 # ---------------------------------------------------------------------------
 def construir(ruta: Path) -> None:
+    """Escribe el notebook de Kaggle (.ipynb) con todas las celdas, sin salidas y con GPU T4 y sin Internet en los metadatos."""
     celdas = []
     for tipo, src in CELDAS:
         lineas = [l + "\n" for l in src.split("\n")]
@@ -673,9 +693,10 @@ def construir(ruta: Path) -> None:
 
 
 def como_script(ruta: Path) -> None:
+    """Escribe las celdas de código como un script de Python (src/entrenar.py) para ejecutarlo en local con reproducir.py."""
     partes = [src for tipo, src in CELDAS if tipo == "code"]
     # las expresiones finales de celda se muestran en Jupyter; en script no hacen falta
-    cabecera = ('"""Entrenamiento y evaluación de un experimento en local (generado desde notebooks/construir_notebook.py).\n\n'
+    cabecera = ('"""Entrenamiento y evaluación de E3 (y del baseline E0) en local (generado desde notebooks/construir_notebook.py).\n\n'
                 'No se edita a mano. Se ejecuta a través de reproducir.py, que fija MURCIELAGOS_REPO.\n"""\n'
                 'import matplotlib\nmatplotlib.use("Agg")\n\n')
     ruta.write_text(cabecera + "\n\n".join(partes).replace("plt.show()", "plt.close('all')") + "\n")

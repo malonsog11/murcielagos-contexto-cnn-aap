@@ -13,7 +13,7 @@ escribe data/manifest_opcionB.csv con la ruta, la etiqueta y los segmentos de vo
 (en segundos, relativos al recorte).
 
 Uso:
-    python src/descargar_audios.py [--limite N] [--hilos 16]
+    python src/descargar_audios.py [--limite N] [--hilos 6]
 """
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -48,6 +48,7 @@ _pausa_hasta = 0.0
 
 
 def pausar(segundos: float) -> None:
+    """Pide a todos los hilos que esperen (figshare devolvió HTTP 429 por exceso de peticiones)."""
     global _pausa_hasta
     with _pausa_lock:
         if time.time() + segundos > _pausa_hasta:
@@ -56,11 +57,13 @@ def pausar(segundos: float) -> None:
 
 
 def esperar_pausa() -> None:
+    """Bloquea el hilo mientras dure una pausa global por HTTP 429."""
     while (resto := _pausa_hasta - time.time()) > 0:
         time.sleep(min(resto, 5))
 
 
 def segmentos_voz() -> dict[int, list[tuple[int, int]]]:
+    """Lee de FileInfo.csv los tramos (inicio, fin) con voz de cada fichero, en muestras a 250 kHz."""
     segs = {}
     with open(META / "FileInfo.csv", newline="") as fh:
         lector = csv.reader(fh)
@@ -82,6 +85,7 @@ def zip_remoto(url: str) -> RemoteZip:
 
 
 def procesar(fila, url: str, segs: list[tuple[int, int]]) -> dict:
+    """Extrae un WAV de su zip remoto, recorta del primer al último segmento de voz (+50 ms de margen), lo remuestrea a 128 kHz y lo guarda. Devuelve la fila del manifest. Si el audio ya existe, no lo vuelve a descargar."""
     destino = DIR_AUDIO / f"{fila.FileID}_{fila.StartSample}.wav"
     # segmentos de voz dentro del tramo anotado (o todos si ninguno cae dentro)
     dentro = [(s, e) for s, e in segs if e > fila.StartSample and s < fila.EndSample] or segs
@@ -128,6 +132,7 @@ def procesar(fila, url: str, segs: list[tuple[int, int]]) -> dict:
 
 
 def main() -> None:
+    """Descarga en paralelo todas las llamadas seleccionadas y escribe el manifest."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--limite", type=int, default=None, help="procesar solo N anotaciones (prueba)")
     ap.add_argument("--hilos", type=int, default=6)

@@ -39,6 +39,7 @@ def listar_ficheros_coleccion() -> list[dict]:
 
 
 def descargar(url: str, destino: Path) -> None:
+    """Descarga un fichero por streaming (trozos de 1 MB) y lo guarda en destino."""
     with requests.get(url, stream=True, timeout=120) as r:
         r.raise_for_status()
         with open(destino, "wb") as fh:
@@ -47,6 +48,7 @@ def descargar(url: str, destino: Path) -> None:
 
 
 def main() -> None:
+    """Guarda el índice de la colección y descarga Annotations.csv y FileInfo.csv (si no están ya completos)."""
     DIR_META.mkdir(parents=True, exist_ok=True)
     ficheros = listar_ficheros_coleccion()
     (DIR_META / "indice_figshare.json").write_text(json.dumps(ficheros, indent=2))

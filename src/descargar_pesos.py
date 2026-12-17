@@ -15,6 +15,7 @@ DESTINO = Path(__file__).resolve().parents[1] / "pesos_imagenet"
 
 
 def main() -> None:
+    """Descarga los pesos con timm y los guarda en formato safetensors."""
     DESTINO.mkdir(exist_ok=True)
     for arq in ["efficientnet_b0"]:
         modelo = timm.create_model(arq, pretrained=True)

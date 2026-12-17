@@ -4,7 +4,7 @@ Genera data/murcielagos_datos.zip con:
     data/manifest_opcionB.csv
     data/audio/*.wav
 Los WAV ya están comprimidos poco, así que se guardan sin compresión (ZIP_STORED),
-lo que hace la descompresión en Colab muy rápida.
+lo que hace la descompresión en Kaggle muy rápida.
 
 Uso:
     python src/empaquetar_datos.py
@@ -21,6 +21,7 @@ DESTINO = RAIZ / "data" / "murcielagos_datos.zip"
 
 
 def main() -> None:
+    """Comprueba que estén todos los audios y crea un zip sin compresión (los WAV apenas se comprimen)."""
     m = pd.read_csv(MANIFEST)
     faltan = [r for r in m.ruta if not (RAIZ / r).exists()]
     if faltan:

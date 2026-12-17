@@ -64,11 +64,13 @@ def leer_fileinfo() -> pd.DataFrame:
 
 
 def guardar(fig, nombre):
+    """Guarda la figura en figuras/eda/ y la cierra para liberar memoria."""
     fig.savefig(FIG / nombre)
     plt.close(fig)
 
 
 def main() -> None:
+    """Análisis exploratorio completo: cifras generales, figuras 01–06, resumen JSON y selección de las 34.800 llamadas (opción B, Sleeping submuestreado con semilla 42)."""
     FIG.mkdir(parents=True, exist_ok=True)
     RES.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(SEMILLA)
