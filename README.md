@@ -210,7 +210,8 @@ exactamente, ejecutar allí el notebook.
 
 Los resultados de la tabla se obtuvieron con `notebooks/entrenamiento_kaggle.ipynb`, el mismo código que `src/entrenar.py`:
 
-1. Preparar los datos con `python reproducir.py --solo-datos` y `python src/empaquetar_datos.py`.
+1. Preparar los datos con `python reproducir.py --solo-datos` y comprimir `data/manifest_opcionB.csv` y `data/audio/`
+   en `data/murcielagos_datos.zip` (conservando la carpeta `data/`).
 2. Subir dos Datasets privados: **Murcielagos** (`data/murcielagos_datos.zip`) y **pesos-imagenet** (`pesos_imagenet/`).
 3. `File → Import Notebook` → el `.ipynb`; `Add Input` → los dos datasets; `Accelerator → GPU T4 x2`.
 4. `Save Version → Save & Run All (Commit)`.
@@ -232,7 +233,6 @@ src/
   descargar_audios.py           descarga selectiva de los zip remotos, recorte de voz y remuestreo 250 → 128 kHz
   descargar_pesos.py            pesos de ImageNet (EfficientNet-B0)
   entrenar.py                   entrenamiento y evaluación de E3 y E0 (mismo código que el notebook)
-  empaquetar_datos.py           zip de datos para Kaggle
 notebooks/
   entrenamiento_kaggle.ipynb    el mismo pipeline como notebook para Kaggle
 data/manifest_opcionB.csv     las 34.800 llamadas usadas (contexto, emisor, colonia, segmentos de voz)
