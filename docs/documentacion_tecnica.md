@@ -44,8 +44,8 @@ el emisor, la colonia (tratamiento), la hora de grabación y los segmentos de vo
 
 **Análisis exploratorio** (`src/eda.py`, figuras en `figuras/eda/`):
 - el emisor solo se conoce en el 43 % de las anotaciones (en el resto es ambiguo o desconocido);
-- cada individuo y cada colonia tienen un perfil de contextos distinto: la red podría aprender «quién» o «dónde» en
-  lugar de «de qué», lo que motiva la división por grupos;
+- cada individuo y cada colonia tienen un perfil de contextos distinto: la red podría aprender “quién” o “dónde” en
+  lugar de “de qué”, lo que motiva la división por grupos;
 - los contextos tienen un patrón horario muy marcado (comida al anochecer, apareamiento al amanecer). La hora **no** se
   usa como entrada: el modelo solo ve el sonido.
 

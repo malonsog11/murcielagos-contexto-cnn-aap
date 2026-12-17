@@ -1,4 +1,4 @@
-"""Descarga los pesos de ImageNet de EfficientNet-B0 (para el Dataset de Kaggle «pesos-imagenet»).
+"""Descarga los pesos de ImageNet de EfficientNet-B0 (para el Dataset de Kaggle “pesos-imagenet”).
 
 El notebook de Kaggle se ejecuta sin Internet, así que los pesos preentrenados se suben una vez como Dataset.
 Genera pesos_imagenet/efficientnet_b0.safetensors (timm: efficientnet_b0.ra_in1k).
